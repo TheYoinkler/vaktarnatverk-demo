@@ -27,6 +27,11 @@
     border:6px solid var(--state);opacity:.9;transition:border-color .3s}
   .watch.pulse::before{animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .watch.disco::before{animation:disco 1.2s linear infinite}
+  .watch.disco{animation:bounce .5s ease-in-out infinite alternate}
+  @keyframes disco{0%{border-color:#ff4dd2}25%{border-color:#4da3ff}50%{border-color:#3ddc97}75%{border-color:#ffb020}100%{border-color:#ff4dd2}}
+  @keyframes bounce{from{transform:scale(1)}to{transform:scale(1.04)}}
+  .b-party{background:linear-gradient(90deg,#ff4dd2,#4da3ff,#3ddc97,#ffb020);grid-column:1/-1}
   .crown{position:absolute;right:-22px;top:42%;width:12px;height:44px;border-radius:4px;background:#2a3142}
   .face{text-align:center;padding:0 34px}
   .time{font-size:13px;color:var(--muted);letter-spacing:.08em}
@@ -123,6 +128,7 @@
         <button class="btn b-amb" data-send="amber">Amber</button>
         <button class="btn b-red" data-send="alarm">Larm</button>
         <button class="btn b-ok" data-send="idle">Återställ</button>
+        <button class="btn b-party" data-send="party">Party time 🪩</button>
       </div>
       <div class="live" id="stageStatus">Ansluter …</div>
     </div>
@@ -145,7 +151,11 @@ const STATES = {
   memory: {color:"--blue",  label:"Platsminne",     detail:"Lastkajen: grupp efter 23, en dörr har tagits i. (kollega, i förrgår)", pulse:false},
   amber:  {color:"--amber", label:"Kollega behöver backup", detail:"", pulse:true, ask:true},
   alarm:  {color:"--red",   label:"LARM",           detail:"", pulse:true},
+  party:  {color:"--ok",    label:"Party time 🪩",   detail:"Passet är slut. Musiken går i högtalarna!", pulse:false, party:true},
 };
+/* Låten spelas från scendatorn (via projektorns högtalare), inte från telefonerna.
+   Byt gärna till direktlänken till den officiella videon. */
+const PARTY_URL = "https://www.youtube.com/results?search_query=Lady+Gaga+Just+Dance+Official+Music+Video";
 
 /* ------------------------------------------------------------ */
 const $ = id => document.getElementById(id);
@@ -163,6 +173,7 @@ function setState(name){
   current = name;
   document.documentElement.style.setProperty("--state", `var(${s.color})`);
   $("watch").classList.toggle("pulse", s.pulse);
+  $("watch").classList.toggle("disco", !!s.party);
   $("wLabel").innerHTML = `<span class="dot"></span>${s.label}`;
   let d = s.detail;
   if(name==="amber") d = `Lina, 300 m bort, känner sig otrygg. Du är ${dist} m från henne.`;
@@ -175,7 +186,7 @@ function setState(name){
 
 /* Ljud + vibration (vibration fungerar på Android, ljud på både Android och iPhone) */
 function buzz(name){
-  const patterns = {memory:[80], amber:[150,100,150], alarm:[400,150,400,150,400], idle:[]};
+  const patterns = {memory:[80], amber:[150,100,150], alarm:[400,150,400,150,400], idle:[], party:[60,60,60,60,60,60,200]};
   if(navigator.vibrate) navigator.vibrate(patterns[name]||[]);
   if(!audioCtx || name==="idle") return;
   const tones = {memory:[[660,.12]], amber:[[520,.15],[0,.1],[520,.15]], alarm:[[880,.25],[0,.08],[660,.25],[0,.08],[880,.25]]}[name]||[];
@@ -280,6 +291,7 @@ if(isStage){
   }, $("stageStatus"));
   document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{
     const s=b.dataset.send; if(s==="amber"||s==="idle"){ resp.clear(); $("responders").textContent=0; }
+    if(s==="party") window.open(PARTY_URL, "_blank");
     send({t:"state",s});
   });
 }else{
