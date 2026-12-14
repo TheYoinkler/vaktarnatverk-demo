@@ -187,6 +187,10 @@
         <button class="btn b-party span" data-send="party">Party time 🪩</button>
       </div>
       <div class="live" id="stageStatus">Ansluter …</div>
+      <h2 style="margin-top:22px">Party-musik på scenen</h2>
+      <input type="file" id="partyFile" accept="audio/*" style="color:var(--muted);font-size:13px">
+      <div class="live" id="partyFileInfo" style="text-align:left">Välj en ljudfil från datorn. Den laddas inte upp – den spelas bara här.</div>
+      <audio id="stageAudio" class="hidden"></audio>
     </div>
     <div class="card wide">
       <div class="toolbar">
@@ -462,8 +466,16 @@ if(isStage){
   document.querySelectorAll("[data-send]").forEach(b => b.onclick = () => {
     const s = b.dataset.send;
     if(s==="amber" || s==="idle") T.clearResponders();
+    const a = $("stageAudio");
+    if(s==="party" && a.src){ a.currentTime = 0; a.play().catch(()=>{}); }
+    else if(s!=="party"){ a.pause(); }
     T.setState(s);
   });
+  $("partyFile").onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    $("stageAudio").src = URL.createObjectURL(f);   // stannar lokalt på datorn
+    $("partyFileInfo").textContent = `Redo: ${f.name} spelas när du trycker Party time.`;
+  };
   $("clearReports").onclick = () => { if(confirmClear()) T.clearReports(); };
   function confirmClear(){ return true; }  // ingen dialog – rensar direkt
 }else{
