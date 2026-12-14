@@ -7,13 +7,13 @@
 <style>
   :root{
     --bg:#0b0f17; --panel:#141a26; --line:#263043; --text:#e8ecf3; --muted:#8b96ab;
-    --ok:#3ddc97; --amber:#ffb020; --red:#ff4d4f; --blue:#4da3ff;
+    --ok:#3ddc97; --amber:#ffb020; --red:#ff4d4f; --blue:#4da3ff; --violet:#b47cff;
     --state:var(--ok);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-  body{display:flex;flex-direction:column;align-items:center;min-height:100%;padding:24px 16px 32px}
+  body{display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px}
   h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 4px}
   .sub{color:var(--muted);font-size:14px;margin:0 0 24px;text-align:center;max-width:340px}
   .hidden{display:none!important}
@@ -22,7 +22,7 @@
   .watch{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;
     background:radial-gradient(circle at 50% 40%,#1b2232,#0d121b 70%);
     border:10px solid #1f2533;box-shadow:0 0 0 2px #2c3446,0 20px 60px rgba(0,0,0,.6);
-    display:flex;align-items:center;justify-content:center;transition:box-shadow .3s}
+    display:flex;align-items:center;justify-content:center}
   .watch::before{content:"";position:absolute;inset:-4px;border-radius:50%;
     border:6px solid var(--state);opacity:.9;transition:border-color .3s}
   .watch.pulse::before{animation:pulse 1s ease-in-out infinite}
@@ -31,7 +31,6 @@
   .watch.disco{animation:bounce .5s ease-in-out infinite alternate}
   @keyframes disco{0%{border-color:#ff4dd2}25%{border-color:#4da3ff}50%{border-color:#3ddc97}75%{border-color:#ffb020}100%{border-color:#ff4dd2}}
   @keyframes bounce{from{transform:scale(1)}to{transform:scale(1.04)}}
-  .b-party{background:linear-gradient(90deg,#ff4dd2,#4da3ff,#3ddc97,#ffb020);grid-column:1/-1}
   .crown{position:absolute;right:-22px;top:42%;width:12px;height:44px;border-radius:4px;background:#2a3142}
   .face{text-align:center;padding:0 34px}
   .time{font-size:13px;color:var(--muted);letter-spacing:.08em}
@@ -42,35 +41,65 @@
   /* Knappar */
   .btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:600;
     color:#0b0f17;background:var(--text);cursor:pointer;width:100%;max-width:340px}
+  .btn:disabled{opacity:.45}
   .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
   .btn.state{background:var(--state)}
-  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:360px;margin-top:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:380px;margin-top:10px}
   .chip{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);
     border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
   .chip i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
   .actions{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;margin-top:26px}
   .note{font-size:12px;color:var(--muted);text-align:center;max-width:340px;margin-top:18px;line-height:1.45}
-  .live{font-size:12px;color:var(--muted);margin-top:14px}
+  .live{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
   .live b{color:var(--ok)}
 
+  /* Party-spelare */
+  .player{width:100%;max-width:360px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-top:4px}
+  .player iframe{width:100%;height:100%;border:0}
+  .b-party{background:linear-gradient(90deg,#ff4dd2,#4da3ff,#3ddc97,#ffb020)}
+  .link{color:var(--blue);font-size:13px}
+
+  /* Rapportformulär */
+  .report{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
+  .report h3{margin:0 0 4px;font-size:17px}
+  .report p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.4}
+  textarea{width:100%;min-height:110px;resize:vertical;border-radius:12px;border:1px solid var(--line);
+    background:#0d121b;color:var(--text);padding:12px;font:inherit;font-size:15px}
+  .rec{display:flex;align-items:center;gap:12px;margin:12px 0}
+  .recbtn{width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:22px;cursor:pointer;flex:none}
+  .recbtn.on{animation:pulse 1s infinite;background:#c62828}
+  .recinfo{font-size:13px;color:var(--muted);line-height:1.35}
+  audio{width:100%;margin-top:6px}
+
   /* Scenvy */
-  .stage{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .stage{width:100%;max-width:1100px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
   @media (max-width:760px){.stage{grid-template-columns:1fr}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .card.wide{grid-column:1/-1}
   .card h2{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:0 0 14px}
   .big{font-size:56px;font-weight:800;line-height:1}
-  .stats{display:flex;gap:28px;margin-top:6px}
+  .stats{display:flex;gap:28px;margin-top:6px;flex-wrap:wrap}
   .stats small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
   #qr{background:#fff;padding:14px;border-radius:12px;display:inline-block}
   .url{font-size:12px;color:var(--muted);word-break:break-all;margin-top:10px}
   .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .ctrl .btn{max-width:none}
-  .b-mem{background:var(--blue)} .b-amb{background:var(--amber)} .b-red{background:var(--red);color:#fff} .b-ok{background:var(--ok)}
+  .ctrl .span{grid-column:1/-1}
+  .b-mem{background:var(--blue)} .b-amb{background:var(--amber)} .b-red{background:var(--red);color:#fff}
+  .b-ok{background:var(--ok)} .b-doc{background:var(--violet)}
+  .reports{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .rep{background:#0d121b;border:1px solid var(--line);border-radius:14px;padding:14px;animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .rep .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .rep .txt{font-size:15px;line-height:1.4;white-space:pre-wrap}
+  .empty{color:var(--muted);font-size:14px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .toolbar .btn{width:auto;padding:8px 14px;font-size:13px}
 </style>
 </head>
 <body>
 
-<!-- ============ PUBLIKVY ============ -->
+<!-- ================= PUBLIKVY ================= -->
 <section id="audience" style="display:flex;flex-direction:column;align-items:center;width:100%">
   <h1 id="appName">Väktarnätverket</h1>
   <p class="sub" id="intro">Du är väktare på nattpass. Det här är din klocka.</p>
@@ -89,9 +118,33 @@
     <p class="note">Inget konto, ingen app. Knappen behövs bara för att telefonen ska få spela ljud.</p>
   </div>
 
+  <!-- Svar på amber -->
   <div class="actions hidden" id="respondBox">
     <button class="btn state" id="respondBtn">Jag går dit</button>
     <button class="btn ghost" id="dismissBtn">Kan inte just nu</button>
+  </div>
+
+  <!-- Party -->
+  <div class="actions hidden" id="partyBox">
+    <button class="btn b-party" id="partyBtn">▶ Spela musiken</button>
+    <div class="player hidden" id="player"></div>
+    <a class="link" id="partyLink" target="_blank" rel="noopener">Startar den inte? Öppna i YouTube</a>
+  </div>
+
+  <!-- Rapport -->
+  <div class="report hidden" id="reportBox">
+    <h3>Dokumentera händelsen</h3>
+    <p>Skriv vad du såg, spela in ett röstmeddelande, eller både och. Rapporten går direkt till larmcentralen (scenen).</p>
+    <textarea id="repText" placeholder="Vad hände? Vem, var, när, hur såg personen ut, vart tog hen vägen …"></textarea>
+    <div class="rec">
+      <button class="recbtn" id="recBtn" aria-label="Spela in">●</button>
+      <div class="recinfo" id="recInfo">Tryck för att spela in (max 30 s)</div>
+    </div>
+    <audio id="recPreview" controls class="hidden"></audio>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn b-doc" id="sendReport">Skicka rapport</button>
+      <button class="btn ghost" id="closeReport">Stäng</button>
+    </div>
   </div>
 
   <div class="hidden" id="tryBox" style="display:flex;flex-direction:column;align-items:center">
@@ -100,16 +153,17 @@
       <button class="chip" data-try="memory"><i style="background:var(--blue)"></i>Platsminne</button>
       <button class="chip" data-try="amber"><i style="background:var(--amber)"></i>Amber</button>
       <button class="chip" data-try="alarm"><i style="background:var(--red)"></i>Larm</button>
+      <button class="chip" data-try="report"><i style="background:var(--violet)"></i>Rapportera</button>
       <button class="chip" data-try="idle"><i style="background:var(--ok)"></i>Återställ</button>
     </div>
     <div class="live" id="liveStatus">Ansluter till nätverket …</div>
   </div>
 </section>
 
-<!-- ============ SCENVY (?roll=scen) ============ -->
+<!-- ================= SCENVY (?roll=scen) ================= -->
 <section id="presenter" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center">
-  <h1>Scenvy – styr allas klockor</h1>
-  <p class="sub">Visa QR-koden på projektorn. Tryck på knapparna under presentationen.</p>
+  <h1>Scenvy – larmcentralen</h1>
+  <p class="sub">Visa QR-koden på projektorn. Styr allas klockor med knapparna.</p>
   <div class="stage">
     <div class="card" style="text-align:center">
       <h2>Scanna för att gå med</h2>
@@ -121,6 +175,7 @@
       <div class="stats">
         <div><div class="big" id="joined">0</div><small>väktare anslutna</small></div>
         <div><div class="big" id="responders" style="color:var(--amber)">0</div><small>på väg som backup</small></div>
+        <div><div class="big" id="repCount" style="color:var(--violet)">0</div><small>rapporter</small></div>
       </div>
       <h2 style="margin-top:26px">Skicka till alla</h2>
       <div class="ctrl">
@@ -128,188 +183,302 @@
         <button class="btn b-amb" data-send="amber">Amber</button>
         <button class="btn b-red" data-send="alarm">Larm</button>
         <button class="btn b-ok" data-send="idle">Återställ</button>
-        <button class="btn b-party" data-send="party">Party time 🪩</button>
+        <button class="btn b-doc span" data-send="report">Dokumentera händelsen</button>
+        <button class="btn b-party span" data-send="party">Party time 🪩</button>
       </div>
       <div class="live" id="stageStatus">Ansluter …</div>
+    </div>
+    <div class="card wide">
+      <div class="toolbar">
+        <h2 style="margin:0">Inkomna rapporter</h2>
+        <button class="btn ghost" id="clearReports">Rensa rapporter</button>
+      </div>
+      <div class="reports" id="reports"><div class="empty">Inga rapporter än. Tryck "Dokumentera händelsen" efter videon.</div></div>
     </div>
   </div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-/* ------------------------------------------------------------
-   INSTÄLLNINGAR – ändra här
-   ------------------------------------------------------------ */
-const APP_NAME = "Väktarnätverket";          // byt när ni bestämt namn
-const TOPIC    = "da3-vaktarnat-k7q2m9x4";   // unik kanal för er demo (byt gärna)
-const RELAY    = "https://ntfy.sh/" + TOPIC; // gratis, kontofri meddelandetjänst
+/* =====================================================================
+   INSTÄLLNINGAR
+   ===================================================================== */
+const APP_NAME = "Väktarnätverket";            // byt när ni bestämt namn
+const ROOM     = "da3-vaktarnat-k7q2m9x4";     // kanal/rum för demon
+const PARTY_VIDEO_ID = "2Abk1jAONjw";          // officiella "Just Dance"-videon på YouTube
 
-/* Lägen – texterna på klockan */
+/* Klistra in Firebase-konfigurationen här (se instruktionerna i chatten).
+   Så länge den är null används reservkanalerna ntfy.sh + MQTT (bara text, ingen ljudinspelning). */
+const FIREBASE_CONFIG = null;
+
+/* Lägen på klockan */
 const STATES = {
-  idle:   {color:"--ok",    label:"I tjänst",       detail:"Rond: Köpcentrum Norr", pulse:false},
-  memory: {color:"--blue",  label:"Platsminne",     detail:"Lastkajen: grupp efter 23, en dörr har tagits i. (kollega, i förrgår)", pulse:false},
-  amber:  {color:"--amber", label:"Kollega behöver backup", detail:"", pulse:true, ask:true},
-  alarm:  {color:"--red",   label:"LARM",           detail:"", pulse:true},
-  party:  {color:"--ok",    label:"Party time 🪩",   detail:"Passet är slut. Musiken går i högtalarna!", pulse:false, party:true},
+  idle:   {color:"--ok",    label:"I tjänst",       detail:"Rond: Köpcentrum Norr"},
+  memory: {color:"--blue",  label:"Platsminne",     detail:"Lastkajen: grupp efter 23, en dörr har tagits i. (kollega, i förrgår)"},
+  amber:  {color:"--amber", label:"Kollega behöver backup", pulse:true, ask:true},
+  alarm:  {color:"--red",   label:"LARM", pulse:true},
+  report: {color:"--violet",label:"Dokumentera",    detail:"Du var vittne. Beskriv vad du såg medan minnet är färskt."},
+  party:  {color:"--ok",    label:"Party time 🪩",   detail:"Passet är slut. Tryck på knappen och dansa!", party:true},
 };
-/* Låten spelas från scendatorn (via projektorns högtalare), inte från telefonerna.
-   Byt gärna till direktlänken till den officiella videon. */
-const PARTY_URL = "https://www.youtube.com/results?search_query=Lady+Gaga+Just+Dance+Official+Music+Video";
 
-/* ------------------------------------------------------------ */
+/* ===================================================================== */
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const isStage = params.get("roll") === "scen";
-const me = "v" + Math.random().toString(36).slice(2,7);
+const me = "V" + Math.random().toString(36).slice(2,6).toUpperCase();
 const dist = 120 + Math.floor(Math.random()*330);
-let audioCtx = null, current = "idle";
-
+let audioCtx = null;
 document.title = APP_NAME + " – demo";
 $("appName").textContent = APP_NAME;
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+/* ---------------------------------------------------------------------
+   TRANSPORT – Firebase om konfigurerat, annars ntfy.sh + MQTT
+   Gemensamt gränssnitt: setState, join, respond, clearResponders,
+   submitReport, clearReports, on(event, cb), status(cb)
+   --------------------------------------------------------------------- */
+const T = (() => {
+  const cbs = {state:[], joined:[], responders:[], reports:[]};
+  const emit = (ev, v) => cbs[ev].forEach(f=>f(v));
+  let statusCb = ()=>{};
+  const api = {
+    on:(ev,cb)=>cbs[ev].push(cb),
+    status:cb=>statusCb=cb,
+    supportsAudio:false,
+    kind:"",
+  };
+
+  /* ---------- Firebase ---------- */
+  if(FIREBASE_CONFIG && window.firebase){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database().ref("rooms/" + ROOM);
+    api.kind = "Firebase"; api.supportsAudio = true;
+    firebase.database().ref(".info/connected").on("value", s => statusCb(!!s.val(), "Firebase"));
+    let first = true;
+    db.child("state").on("value", s => { const v=s.val(); if(v && !(first && isStage)) emit("state", v.s); first=false; });
+    db.child("joined").on("value", s => emit("joined", s.numChildren()));
+    db.child("responders").on("value", s => emit("responders", s.numChildren()));
+    db.child("reports").on("child_added", s => emit("reports", {key:s.key, ...s.val()}));
+    db.child("reports").on("value", s => { if(!s.exists()) emit("reports", null); });
+    api.setState = st => db.child("state").set({s:st, ts:firebase.database.ServerValue.TIMESTAMP});
+    api.join = id => { const r=db.child("joined/"+id); r.set(true); r.onDisconnect().remove(); };
+    api.respond = id => db.child("responders/"+id).set(true);
+    api.clearResponders = () => db.child("responders").remove();
+    api.submitReport = r => db.child("reports").push({...r, ts:firebase.database.ServerValue.TIMESTAMP});
+    api.clearReports = () => db.child("reports").remove();
+    return api;
+  }
+
+  /* ---------- Reserv: ntfy.sh + MQTT (text endast) ---------- */
+  api.kind = "ntfy/MQTT";
+  const RELAY = "https://ntfy.sh/" + ROOM, MQTT_URL = "wss://broker.hivemq.com:8884/mqtt", MQTT_TOPIC = "da3/" + ROOM;
+  const seen = new Set(), live = {mqtt:false, ntfy:false}, joined = new Set(), resp = new Set();
+  let client = null;
+  const report = () => { const on = Object.keys(live).filter(k=>live[k]); statusCb(on.length>0, on.join(" + ").toUpperCase()); };
+  const handle = m => {
+    if(!m || !m.mid || seen.has(m.mid)) return; seen.add(m.mid);
+    if(m.t==="state") emit("state", m.s);
+    if(m.t==="join"){ joined.add(m.id); emit("joined", joined.size); }
+    if(m.t==="respond"){ resp.add(m.id); emit("responders", resp.size); }
+    if(m.t==="clearResp"){ resp.clear(); emit("responders", 0); }
+    if(m.t==="report") emit("reports", {key:m.mid, ...m.r, ts:Date.now()});
+    if(m.t==="clearReports") emit("reports", null);
+  };
+  const recv = raw => { try{ handle(typeof raw==="string"?JSON.parse(raw):raw); }catch(_){} };
+  const send = msg => {
+    msg.mid = Math.random().toString(36).slice(2)+Date.now(); const body = JSON.stringify(msg);
+    if(client && live.mqtt) try{ client.publish(MQTT_TOPIC, body); }catch(_){}
+    fetch(RELAY,{method:"POST",body}).catch(()=>{});
+    recv(body);   // visa direkt lokalt också
+  };
+  if(window.mqtt) try{
+    client = mqtt.connect(MQTT_URL,{clientId:"da3_"+me+"_"+Math.random().toString(16).slice(2,6),reconnectPeriod:3000,connectTimeout:8000});
+    client.on("connect",()=>{ client.subscribe(MQTT_TOPIC); live.mqtt=true; report(); });
+    client.on("close",()=>{ live.mqtt=false; report(); });
+    client.on("error",()=>{});
+    client.on("message",(_t,p)=>recv(p.toString()));
+  }catch(_){}
+  let since = Math.floor(Date.now()/1000), polling=false;
+  const poll = async () => {
+    try{ const r = await fetch(`${RELAY}/json?poll=1&since=${since}`); if(!r.ok) throw 0;
+      live.ntfy=true; report();
+      for(const line of (await r.text()).split("\n")){ if(!line.trim()) continue;
+        const ev=JSON.parse(line); if(ev.id) since=ev.id; if(ev.event==="message") recv(ev.message); }
+    }catch(_){ live.ntfy=false; report(); }
+    setTimeout(poll,1500);
+  };
+  try{ const es = new EventSource(RELAY+"/sse");
+    es.onopen=()=>{ live.ntfy=true; report(); };
+    es.onmessage=e=>{ try{ const ev=JSON.parse(e.data); if(ev.id) since=ev.id; recv(ev.message);}catch(_){} };
+    es.onerror=()=>{ if(!polling){ polling=true; es.close(); poll(); } };
+  }catch(_){ polling=true; poll(); }
+  setTimeout(()=>{ if(!live.ntfy && !polling){ polling=true; poll(); } },5000);
+  setTimeout(report, 300);
+  api.setState = s => send({t:"state",s});
+  api.join = id => [800,4000,10000].forEach(ms=>setTimeout(()=>send({t:"join",id}),ms));
+  api.respond = id => send({t:"respond",id});
+  api.clearResponders = () => send({t:"clearResp"});
+  api.submitReport = r => send({t:"report", r:{id:r.id, text:r.text}});   // ljud går inte via reservkanalen
+  api.clearReports = () => send({t:"clearReports"});
+  return api;
+})();
+
+function liveText(el){
+  T.status((ok, via) => el.innerHTML = ok
+    ? `Live: <b>ansluten</b> (${via})`
+    : "Ingen live-anslutning ännu – du kan prova lägena själv. Försöker igen …");
+}
+
+/* ---------------------------------------------------------------------
+   PUBLIK: klockans lägen
+   --------------------------------------------------------------------- */
 function setState(name){
   const s = STATES[name]; if(!s) return;
-  current = name;
   document.documentElement.style.setProperty("--state", `var(${s.color})`);
-  $("watch").classList.toggle("pulse", s.pulse);
+  $("watch").classList.toggle("pulse", !!s.pulse);
   $("watch").classList.toggle("disco", !!s.party);
   $("wLabel").innerHTML = `<span class="dot"></span>${s.label}`;
-  let d = s.detail;
+  let d = s.detail || "";
   if(name==="amber") d = `Lina, 300 m bort, känner sig otrygg. Du är ${dist} m från henne.`;
   if(name==="alarm") d = `Lina har larmat. Larmcentral och polis har fått position. Du är ${dist} m bort.`;
   $("wDetail").textContent = d;
   $("respondBox").classList.toggle("hidden", !s.ask);
   $("respondBtn").textContent = "Jag går dit";
+  $("partyBox").classList.toggle("hidden", name!=="party");
+  if(name!=="party") stopParty();
+  if(name==="report") openReport();
   buzz(name);
 }
 
-/* Ljud + vibration (vibration fungerar på Android, ljud på både Android och iPhone) */
 function buzz(name){
-  const patterns = {memory:[80], amber:[150,100,150], alarm:[400,150,400,150,400], idle:[], party:[60,60,60,60,60,60,200]};
-  if(navigator.vibrate) navigator.vibrate(patterns[name]||[]);
-  if(!audioCtx || name==="idle") return;
-  const tones = {memory:[[660,.12]], amber:[[520,.15],[0,.1],[520,.15]], alarm:[[880,.25],[0,.08],[660,.25],[0,.08],[880,.25]]}[name]||[];
+  const vib = {memory:[80], amber:[150,100,150], alarm:[400,150,400,150,400], report:[100,80,100], party:[60,60,60,60,60,60,200]};
+  if(navigator.vibrate && vib[name]) navigator.vibrate(vib[name]);
+  const tones = {memory:[[660,.12]], amber:[[520,.15],[0,.1],[520,.15]], alarm:[[880,.25],[0,.08],[660,.25],[0,.08],[880,.25]], report:[[700,.1],[0,.06],[900,.12]]}[name];
+  if(!audioCtx || !tones) return;
   let t = audioCtx.currentTime;
   for(const [f,d] of tones){
     if(f){ const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-      o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t);
+      o.frequency.value=f; g.gain.setValueAtTime(.0001,t);
       g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d);
       o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+d+.02); }
-    t += d;
+    t+=d;
   }
 }
 
-function tick(){ const n=new Date(); $("clock").textContent =
-  n.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}); }
+/* Party: officiella YouTube-videon bäddas in. Telefoner kräver ett tryck för ljud. */
+$("partyLink").href = `https://www.youtube.com/watch?v=${PARTY_VIDEO_ID}`;
+$("partyBtn").onclick = () => {
+  $("player").innerHTML = `<iframe src="https://www.youtube.com/embed/${PARTY_VIDEO_ID}?autoplay=1&playsinline=1&rel=0"
+    allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Just Dance"></iframe>`;
+  $("player").classList.remove("hidden");
+  $("partyBtn").classList.add("hidden");
+};
+function stopParty(){ $("player").innerHTML=""; $("player").classList.add("hidden"); $("partyBtn").classList.remove("hidden"); }
+
+/* ---------------------------------------------------------------------
+   PUBLIK: rapport med text + röstinspelning
+   --------------------------------------------------------------------- */
+let recorder=null, chunks=[], recBlob=null, recTimer=null, recStart=0, stream=null;
+function openReport(){ $("reportBox").classList.remove("hidden"); $("reportBox").scrollIntoView({behavior:"smooth",block:"start"}); }
+$("closeReport").onclick = () => $("reportBox").classList.add("hidden");
+
+function pickMime(){
+  if(!window.MediaRecorder) return "";
+  for(const m of ["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg"]) if(MediaRecorder.isTypeSupported(m)) return m;
+  return "";
+}
+$("recBtn").onclick = async () => {
+  if(recorder && recorder.state==="recording"){ recorder.stop(); return; }
+  if(!T.supportsAudio){ $("recInfo").textContent = "Röstinspelning kräver Firebase-läget. Skriv din rapport så länge."; return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ $("recInfo").textContent = "Din webbläsare kan inte spela in ljud. Skriv i stället."; return; }
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(_){ $("recInfo").textContent = "Mikrofonen nekades. Tillåt mikrofon i webbläsaren, eller skriv i stället."; return; }
+  const mime = pickMime();
+  recorder = new MediaRecorder(stream, mime ? {mimeType:mime, audioBitsPerSecond:32000} : {audioBitsPerSecond:32000});
+  chunks = [];
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    clearInterval(recTimer); stream.getTracks().forEach(t=>t.stop());
+    recBlob = new Blob(chunks, {type: recorder.mimeType || mime || "audio/webm"});
+    $("recPreview").src = URL.createObjectURL(recBlob); $("recPreview").classList.remove("hidden");
+    $("recBtn").classList.remove("on"); $("recBtn").textContent = "●";
+    $("recInfo").textContent = `Inspelning klar (${Math.round((Date.now()-recStart)/1000)} s). Tryck igen för att spela in på nytt.`;
+  };
+  recorder.start(); recStart = Date.now();
+  $("recBtn").classList.add("on"); $("recBtn").textContent = "■";
+  recTimer = setInterval(()=>{
+    const s = Math.round((Date.now()-recStart)/1000);
+    $("recInfo").textContent = `Spelar in … ${s} s – tryck för att stoppa`;
+    if(s>=30) recorder.stop();
+  }, 250);
+};
+const blobToDataURL = b => new Promise(res => { const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(b); });
+$("sendReport").onclick = async () => {
+  const text = $("repText").value.trim();
+  if(!text && !recBlob){ $("recInfo").textContent = "Skriv något eller spela in först."; return; }
+  $("sendReport").disabled = true; $("sendReport").textContent = "Skickar …";
+  const r = {id:me, text};
+  if(recBlob && T.supportsAudio){ r.audio = await blobToDataURL(recBlob); r.mime = recBlob.type; }
+  try{ await T.submitReport(r);
+    $("sendReport").textContent = "Skickad ✓";
+    $("repText").value=""; recBlob=null; $("recPreview").classList.add("hidden");
+    $("recInfo").textContent = "Tack! Larmcentralen har fått din rapport.";
+  }catch(_){ $("sendReport").textContent = "Kunde inte skicka – försök igen"; }
+  setTimeout(()=>{ $("sendReport").disabled=false; $("sendReport").textContent="Skicka rapport"; }, 2500);
+};
+
+/* ---------------------------------------------------------------------
+   START
+   --------------------------------------------------------------------- */
+function tick(){ $("clock").textContent = new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}); }
 setInterval(tick,10000); tick();
 
-/* ------------------------------------------------------------
-   Live-nätverket: två oberoende, kontofria kanaler.
-   1) MQTT via HiveMQ:s öppna server (WebSocket, port 8884)
-   2) ntfy.sh (först direktström, annars hämtning var 1,5 s)
-   Meddelanden skickas på båda; dubbletter filtreras bort.
-   ------------------------------------------------------------ */
-const MQTT_URL   = "wss://broker.hivemq.com:8884/mqtt";
-const MQTT_TOPIC = "da3/" + TOPIC;
-const seen = new Set();
-const live = {mqtt:false, ntfy:false};
-let mqttClient = null, handler = null, statusBox = null;
-
-function showStatus(){
-  if(!statusBox) return;
-  const on = Object.entries(live).filter(([,v])=>v).map(([k])=>k.toUpperCase());
-  statusBox.innerHTML = on.length
-    ? `Live: <b>ansluten</b> (${on.join(" + ")})`
-    : "Ingen live-anslutning ännu – du kan prova lägena själv. Försöker igen …";
-}
-function receive(raw){
-  try{
-    const m = typeof raw==="string" ? JSON.parse(raw) : raw;
-    if(!m || !m.mid || seen.has(m.mid)) return;
-    seen.add(m.mid); handler && handler(m);
-  }catch(_){}
-}
-function send(msg){
-  msg.mid = Math.random().toString(36).slice(2) + Date.now();
-  const body = JSON.stringify(msg);
-  if(mqttClient && live.mqtt) try{ mqttClient.publish(MQTT_TOPIC, body); }catch(_){}
-  fetch(RELAY,{method:"POST",body}).catch(()=>{});
-}
-function startMqtt(){
-  if(!window.mqtt) return;
-  try{
-    mqttClient = mqtt.connect(MQTT_URL,{clientId:"da3_"+me+"_"+Math.random().toString(16).slice(2,6),
-      reconnectPeriod:3000, connectTimeout:8000, clean:true});
-    mqttClient.on("connect",()=>{ mqttClient.subscribe(MQTT_TOPIC); live.mqtt=true; showStatus(); });
-    mqttClient.on("close",()=>{ live.mqtt=false; showStatus(); });
-    mqttClient.on("error",()=>{});
-    mqttClient.on("message",(_t,payload)=>receive(payload.toString()));
-  }catch(_){}
-}
-function startNtfy(){
-  let since = Math.floor(Date.now()/1000), polling = false;
-  const poll = async () => {
-    try{
-      const r = await fetch(`${RELAY}/json?poll=1&since=${since}`);
-      if(!r.ok) throw 0;
-      live.ntfy = true; showStatus();
-      for(const line of (await r.text()).split("\n")){
-        if(!line.trim()) continue;
-        const ev = JSON.parse(line);
-        if(ev.id) since = ev.id;
-        if(ev.event==="message") receive(ev.message);
-      }
-    }catch(_){ live.ntfy = false; showStatus(); }
-    setTimeout(poll, 1500);
-  };
-  try{
-    const es = new EventSource(RELAY + "/sse");
-    es.onopen = () => { live.ntfy = true; showStatus(); };
-    es.onmessage = e => { try{ const ev = JSON.parse(e.data); if(ev.id) since = ev.id; receive(ev.message); }catch(_){} };
-    es.onerror = () => { if(!polling){ polling = true; es.close(); poll(); } };
-  }catch(_){ polling = true; poll(); }
-  setTimeout(()=>{ if(!live.ntfy && !polling){ polling = true; poll(); } }, 5000);
-}
-function listen(onMsg, statusEl){
-  handler = onMsg; statusBox = statusEl; showStatus();
-  startMqtt(); startNtfy();
-}
-
 if(isStage){
-  /* ---------- Scenvy ---------- */
   $("audience").classList.add("hidden");
   $("presenter").classList.remove("hidden");
   const joinUrl = location.href.split("?")[0];
   $("joinUrl").textContent = joinUrl;
-  if(window.QRCode) new QRCode($("qr"),{text:joinUrl,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
-  else $("qr").textContent = "QR-biblioteket kunde inte laddas – visa länken ovan.";
-  const joined = new Set(), resp = new Set();
-  listen(m=>{
-    if(m.t==="join"){ joined.add(m.id); $("joined").textContent = joined.size; }
-    if(m.t==="respond"){ resp.add(m.id); $("responders").textContent = resp.size; }
-  }, $("stageStatus"));
-  document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{
-    const s=b.dataset.send; if(s==="amber"||s==="idle"){ resp.clear(); $("responders").textContent=0; }
-    if(s==="party") window.open(PARTY_URL, "_blank");
-    send({t:"state",s});
+  if(window.QRCode) new QRCode($("qr"),{text:joinUrl,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+  else $("qr").textContent = "QR-biblioteket kunde inte laddas – visa länken.";
+  liveText($("stageStatus"));
+  T.on("joined", n => $("joined").textContent = n);
+  T.on("responders", n => $("responders").textContent = n);
+  let count = 0;
+  T.on("reports", r => {
+    const box = $("reports");
+    if(r===null){ box.innerHTML = '<div class="empty">Inga rapporter än.</div>'; count=0; $("repCount").textContent=0; return; }
+    if(!count) box.innerHTML = "";
+    count++; $("repCount").textContent = count;
+    const t = r.ts ? new Date(r.ts).toLocaleTimeString("sv-SE") : "";
+    const el = document.createElement("div"); el.className = "rep";
+    el.innerHTML = `<div class="meta">Vittne ${esc(r.id)} · ${t}${r.audio?" · 🎙 röst":""}</div>
+      ${r.text?`<div class="txt">${esc(r.text)}</div>`:""}
+      ${r.audio?`<audio controls preload="none" src="${esc(r.audio)}"></audio>`:""}`;
+    box.prepend(el);
   });
+  document.querySelectorAll("[data-send]").forEach(b => b.onclick = () => {
+    const s = b.dataset.send;
+    if(s==="amber" || s==="idle") T.clearResponders();
+    T.setState(s);
+  });
+  $("clearReports").onclick = () => { if(confirmClear()) T.clearReports(); };
+  function confirmClear(){ return true; }  // ingen dialog – rensar direkt
 }else{
-  /* ---------- Publikvy ---------- */
+  T.on("state", setState);
   $("joinBtn").onclick = () => {
     try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(_){}
     $("joinBox").classList.add("hidden");
     $("tryBox").classList.remove("hidden");
-    $("intro").textContent = "Du är med. Håll telefonen framme – klockan reagerar när någon i nätverket behöver dig.";
-    listen(m=>{ if(m.t==="state") setState(m.s); }, $("liveStatus"));
-    [1000,4000,10000].forEach(ms=>setTimeout(()=>send({t:"join",id:me}), ms)); // scenen räknar unika id
+    $("intro").textContent = "Du är med. Håll telefonen framme – klockan reagerar när nätverket behöver dig.";
+    liveText($("liveStatus"));
+    T.join(me);
   };
-  $("respondBtn").onclick = () => {
-    send({t:"respond",id:me});
-    $("respondBtn").textContent = "Lina ser att du är på väg ✓";
-  };
+  $("respondBtn").onclick = () => { T.respond(me); $("respondBtn").textContent = "Lina ser att du är på väg ✓"; };
   $("dismissBtn").onclick = () => $("respondBox").classList.add("hidden");
-  document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>setState(b.dataset.try));
+  document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => setState(b.dataset.try));
 }
 setState("idle");
 </script>
