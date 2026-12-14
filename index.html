@@ -307,7 +307,8 @@
 /* =====================================================================
    INSTÄLLNINGAR
    ===================================================================== */
-const APP_NAME = "Väktarnätverket";            // byt när ni bestämt namn
+const APP_NAME = "Väktarnätverket";
+const APP_VERSION = "v9";            // byt när ni bestämt namn
 const ROOM     = "da3-vaktarnat-k7q2m9x4";     // kanal/rum för demon
 const PARTY_VIDEO_ID = "2Abk1jAONjw";          // officiella "Just Dance"-videon på YouTube
 
@@ -358,6 +359,9 @@ const me = "V" + Math.random().toString(36).slice(2,6).toUpperCase();
 const dist = 120 + Math.floor(Math.random()*330);
 let audioCtx = null;
 document.title = APP_NAME + " – demo";
+(() => { const v = document.createElement("div"); v.textContent = APP_VERSION;
+  v.style.cssText = "position:fixed;right:10px;bottom:8px;font-size:11px;color:#5b6578;letter-spacing:.08em;pointer-events:none";
+  document.body.appendChild(v); })();
 $("appName").textContent = APP_NAME;
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -567,21 +571,68 @@ function collapseRepeats(t){
   }
   return t;
 }
+/* Likhet 0..1 (Levenshtein) – fångar nästan-dubbletter som "på"/"ppå" */
+function similar(a, b){
+  a = a.toLowerCase(); b = b.toLowerCase();
+  if(a === b) return 1; if(!a.length || !b.length) return 0;
+  if(Math.abs(a.length - b.length) / Math.max(a.length, b.length) > 0.3) return 0;
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for(let i = 1; i <= a.length; i++){
+    const cur = [i];
+    for(let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return 1 - prev[b.length] / Math.max(a.length, b.length);
+}
+/* Tar bort upprepade ord, fraser och meningar – även hopklistrade ("spanskaHur") och nästan lika. */
+function cleanTranscript(t){
+  t = normTxt(t).replace(/([a-zåäöé0-9.,!?])([A-ZÅÄÖ])/g, "$1 $2");     // klistrade meningar → mellanslag
+  let w = t.split(" ").filter(Boolean);
+  let changed = true, guard = 0;
+  while(changed && guard++ < 50){
+    changed = false;
+    outer:
+    for(let n = Math.floor(w.length / 2); n >= 1; n--){
+      for(let i = 0; i + 2 * n <= w.length; i++){
+        const A = w.slice(i, i + n).join(" "), B = w.slice(i + n, i + 2 * n).join(" ");
+        const sim = similar(A.replace(/[.,!?]/g, ""), B.replace(/[.,!?]/g, ""));
+        // enstaka ord: bara exakt och bara om det kommer 3 gånger ("hej hej hej"); fraser: nästan lika räcker
+        if(n === 1){
+          let r = 1; while(i + r < w.length && w[i + r].toLowerCase().replace(/[.,!?]/g, "") === A.toLowerCase().replace(/[.,!?]/g, "")) r++;
+          if(r >= 3){ w.splice(i + 1, r - 1); changed = true; break outer; }   // "hallå hallå hallå" → "hallå"
+        } else if(sim >= (n <= 2 ? 1 : 0.8)){
+          w.splice(i, n); changed = true; break outer;           // behåll den senare (oftast mest korrekta)
+        }
+      }
+    }
+  }
+  return w.join(" ");
+}
+/* Lägger ihop text där nästa bit kan vara en längre version av samma sak */
+function mergeAppend(acc, t){
+  acc = normTxt(acc); t = normTxt(t);
+  if(!t) return acc; if(!acc) return t;
+  const la = acc.toLowerCase(), lt = t.toLowerCase();
+  if(lt.startsWith(la) || similar(lt.slice(0, la.length), la) >= 0.85) return t;   // t är en längre version
+  if(la.endsWith(lt) || la.includes(lt)) return acc;                                   // redan med
+  return acc + " " + t;
+}
+
 function createDictation({box, onState = ()=>{}, onInfo = ()=>{}}){
   if(!SR) return null;
   let rec = null, active = false, segs = [], sessFinal = "", sessInterim = "", base = "", restarts = 0;
   const render = () => {
-    const live = normTxt(sessFinal + " " + sessInterim);
-    box.value = normTxt([base, ...segs, live].join(" "));
+    const live = mergeAppend(sessFinal, sessInterim);
+    box.value = cleanTranscript([base, ...segs, live].join(" "));
     box.scrollTop = box.scrollHeight;
   };
   const commit = () => {
-    const f = collapseRepeats(normTxt(sessFinal + " " + (IS_ANDROID && sessFinal ? "" : sessInterim)));
+    const f = cleanTranscript(IS_ANDROID && sessFinal ? sessFinal : mergeAppend(sessFinal, sessInterim));
     sessFinal = sessInterim = "";
     if(!f) return;
     const last = segs[segs.length - 1] || "", lf = f.toLowerCase(), ll = last.toLowerCase();
-    if(lf === ll || (ll && ll.endsWith(lf))) return;            // samma mening igen
-    if(ll && lf.startsWith(ll)){ segs[segs.length - 1] = f; return; }  // längre version av samma
+    if(lf === ll || (ll && ll.endsWith(lf)) || (ll && similar(lf, ll) >= 0.8)) return;   // samma mening igen
+    if(ll && (lf.startsWith(ll) || similar(lf.slice(0, ll.length), ll) >= 0.85)){ segs[segs.length - 1] = f; return; }  // längre version
     segs.push(f);
   };
   const session = () => {
@@ -601,9 +652,9 @@ function createDictation({box, onState = ()=>{}, onInfo = ()=>{}}){
         let fin = "", tmp = "";
         for(let i = 0; i < e.results.length; i++){
           const t = e.results[i][0].transcript;
-          e.results[i].isFinal ? fin += " " + t : tmp += " " + t;
+          if(e.results[i].isFinal) fin = mergeAppend(fin, t); else tmp = mergeAppend(tmp, t);
         }
-        sessFinal = normTxt(fin); sessInterim = normTxt(tmp);
+        sessFinal = cleanTranscript(fin); sessInterim = cleanTranscript(tmp);
       }
       restarts = 0; render();
     };
@@ -723,7 +774,8 @@ function exPhase(ph){
     $("exSend").onclick = async () => {
       if(exDict.active){ exDict.stop(); await new Promise(r => setTimeout(r, 800)); }
       const t = $("exText").value.trim(); if(!t){ $("exInfo").textContent = "Tryck på Tala och berätta först."; return; }
-      await sendEx("speak", {text:t, words:words(t), via:"tal"});
+      const c = cleanTranscript(t); $("exText").value = c;
+      await sendEx("speak", {text:c, words:words(c), via:"tal"});
     };
   }
   else if(ph === "speak"){
@@ -846,7 +898,7 @@ function queueTranscription(dataUrl, box){
     try{
       if(!window.ASR) throw new Error("Taligenkänningen kunde inte laddas i den här webbläsaren.");
       if(btn) btn.textContent = window.ASR.ready() ? "Transkriberar …" : "Laddar modellen först …";
-      const text = await window.ASR.transcribe(dataUrl);
+      const text = cleanTranscript(await window.ASR.transcribe(dataUrl));
       box.innerHTML = `<span class="ai">AI-transkribering · kontrollera mot ljudet</span>${esc(text || "(inget tal uppfattades)")}`;
     }catch(err){
       box.innerHTML = `<span class="ai">Transkribering misslyckades</span>${esc(err.message||err)}`;
