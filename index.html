@@ -546,33 +546,107 @@ $("recBtn").onclick = async () => {
     if(s>=30) recorder.stop();
   }, 250);
 };
-/* Tal till text i telefonen (Web Speech API, svenska). Fyller textrutan medan man pratar. */
-(() => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const btn = $("dictBtn"), info = $("dictInfo"), box = $("repText");
-  if(!SR){
-    btn.classList.add("hidden");
-    info.textContent = "Tips: tryck i textrutan och använd mikrofonknappen på tangentbordet för att diktera.";
-    return;
+/* ---------------------------------------------------------------------
+   TAL TILL TEXT (Web Speech API, svenska)
+   Chrome på Android upprepar text i "continuous"-läge ("hallå hallå hallå").
+   Därför: på Android lyssnar vi en mening i taget och startar om automatiskt,
+   behåller bara senaste versionen av varje mening och slår ihop dubbletter.
+   --------------------------------------------------------------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const normTxt = t => String(t || "").replace(/\s+/g, " ").trim();
+function collapseRepeats(t){
+  // "hallå hallå hallå" → "hallå" när en fras upprepas exakt (3+ gånger, eller 2+ om frasen är flera ord)
+  const w = t.split(" "); if(w.length < 2) return t;
+  for(let p = 1; p <= Math.floor(w.length / 2); p++){
+    if(w.length % p) continue;
+    const k = w.length / p, unit = w.slice(0, p).join(" ").toLowerCase();
+    let same = true;
+    for(let i = p; i < w.length; i += p) if(w.slice(i, i + p).join(" ").toLowerCase() !== unit){ same = false; break; }
+    if(same && (k >= 3 || p >= 2)) return w.slice(0, p).join(" ");
   }
-  let rec = null, base = "", active = false;
-  const stop = () => { active = false; try{ rec && rec.stop(); }catch(_){} btn.textContent = "🎤 Tala in text"; };
-  btn.onclick = () => {
-    if(active){ stop(); return; }
-    if(recorder && recorder.state === "recording"){ info.textContent = "Stoppa röstinspelningen först."; return; }
-    rec = new SR(); rec.lang = "sv-SE"; rec.continuous = true; rec.interimResults = true;
-    base = box.value ? box.value.replace(/\s*$/," ") : "";
+  return t;
+}
+function createDictation({box, onState = ()=>{}, onInfo = ()=>{}}){
+  if(!SR) return null;
+  let rec = null, active = false, segs = [], sessFinal = "", sessInterim = "", base = "", restarts = 0;
+  const render = () => {
+    const live = normTxt(sessFinal + " " + sessInterim);
+    box.value = normTxt([base, ...segs, live].join(" "));
+    box.scrollTop = box.scrollHeight;
+  };
+  const commit = () => {
+    const f = collapseRepeats(normTxt(sessFinal + " " + (IS_ANDROID && sessFinal ? "" : sessInterim)));
+    sessFinal = sessInterim = "";
+    if(!f) return;
+    const last = segs[segs.length - 1] || "", lf = f.toLowerCase(), ll = last.toLowerCase();
+    if(lf === ll || (ll && ll.endsWith(lf))) return;            // samma mening igen
+    if(ll && lf.startsWith(ll)){ segs[segs.length - 1] = f; return; }  // längre version av samma
+    segs.push(f);
+  };
+  const session = () => {
+    rec = new SR();
+    rec.lang = "sv-SE"; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.continuous = !IS_ANDROID;
     rec.onresult = e => {
-      let fin = "", tmp = "";
-      for(let i=0;i<e.results.length;i++){ const t = e.results[i][0].transcript; e.results[i].isFinal ? fin += t : tmp += t; }
-      box.value = base + fin + tmp;
+      if(IS_ANDROID){
+        let fin = null, tmp = "";
+        for(let i = e.resultIndex; i < e.results.length; i++){
+          const t = e.results[i][0].transcript;
+          if(e.results[i].isFinal) fin = t; else tmp = t;          // senaste vinner
+        }
+        if(fin !== null) sessFinal = collapseRepeats(normTxt(fin));
+        sessInterim = collapseRepeats(normTxt(tmp));
+      } else {
+        let fin = "", tmp = "";
+        for(let i = 0; i < e.results.length; i++){
+          const t = e.results[i][0].transcript;
+          e.results[i].isFinal ? fin += " " + t : tmp += " " + t;
+        }
+        sessFinal = normTxt(fin); sessInterim = normTxt(tmp);
+      }
+      restarts = 0; render();
     };
-    rec.onerror = e => { info.textContent = e.error === "not-allowed"
-      ? "Mikrofonen nekades. Tillåt mikrofon eller använd tangentbordets diktering."
-      : "Taligenkänningen avbröts (" + e.error + "). Tryck igen för att fortsätta."; stop(); };
-    rec.onend = () => { if(active) stop(); };
-    try{ rec.start(); active = true; btn.textContent = "■ Sluta tala in"; info.textContent = "Lyssnar … prata tydligt. Texten skrivs i rutan ovan."; }
-    catch(_){ info.textContent = "Kunde inte starta taligenkänningen."; }
+    rec.onerror = e => {
+      if(e.error === "no-speech" || e.error === "aborted") return;   // startas om i onend
+      if(e.error === "not-allowed" || e.error === "service-not-allowed"){ onInfo("Mikrofonen nekades. Tillåt mikrofon i webbläsaren, eller skriv/diktera med tangentbordet."); stop(); return; }
+      if(e.error === "network"){ onInfo("Taligenkänningen behöver internet. Prova igen, eller diktera med tangentbordet."); stop(); return; }
+      onInfo("Taligenkänningen avbröts (" + e.error + ").");
+    };
+    rec.onend = () => {
+      commit(); render();
+      if(!active) return;
+      if(++restarts > 25){ onInfo("Taligenkänningen stannade. Tryck igen för att fortsätta."); stop(); return; }
+      setTimeout(() => { if(!active) return; try{ session(); rec.start(); }
+        catch(_){ onInfo("Tryck igen för att fortsätta prata."); stop(); } }, 150);
+    };
+    return rec;
+  };
+  function start(){
+    if(active) return;
+    base = normTxt(box.value); segs = []; sessFinal = sessInterim = ""; restarts = 0;
+    try{ session(); rec.start(); active = true; box.readOnly = true; onState(true); onInfo("Lyssnar … prata tydligt. Texten visas i rutan."); }
+    catch(_){ onInfo("Kunde inte starta taligenkänningen."); }
+  }
+  function stop(){
+    if(!active) return;
+    active = false; box.readOnly = false; onState(false);
+    try{ rec && rec.stop(); }catch(_){}
+    setTimeout(() => { commit(); render(); onInfo("Klart. Rätta texten om något blev fel."); }, 700);
+  }
+  return { start, stop, toggle(){ active ? stop() : start(); }, get active(){ return active; } };
+}
+
+/* Fri rapport: knappen "Tala in text" */
+(() => {
+  const btn = $("dictBtn"), info = $("dictInfo");
+  const d = createDictation({ box: $("repText"),
+    onState: on => btn.textContent = on ? "■ Sluta tala in" : "🎤 Tala in text",
+    onInfo: t => info.textContent = t });
+  if(!d){ btn.classList.add("hidden"); info.textContent = "Tips: tryck i textrutan och använd mikrofonknappen på tangentbordet för att diktera."; return; }
+  btn.onclick = () => {
+    if(!d.active && recorder && recorder.state === "recording"){ info.textContent = "Stoppa röstinspelningen först."; return; }
+    d.toggle();
   };
 })();
 
@@ -595,7 +669,7 @@ $("sendReport").onclick = async () => {
    ÖVNING (publik): eget scenario → skriv → tala → rösta
    --------------------------------------------------------------------- */
 const myScen = SCENARIOS[[...me].reduce((a,c)=>a+c.charCodeAt(0),0) % SCENARIOS.length];
-let exCur = null, exStart = 0, exTick = null, exSent = {}, exRec = null, exChunks = [], exBlob = null, exRecStart = 0, exStream = null, myVote = null;
+let exDict = null, exCur = null, exStart = 0, exTick = null, exSent = {}, exRec = null, exChunks = [], exBlob = null, exRecStart = 0, exStream = null, myVote = null;
 const words = t => (t.trim().match(/\S+/g) || []).length;
 
 function exPhase(ph){
@@ -604,6 +678,7 @@ function exPhase(ph){
   if(ph === exCur) return;
   exCur = ph; clearInterval(exTick);
   if(exRec && exRec.state === "recording") try{ exRec.stop(); }catch(_){}
+  if(exDict && exDict.active) exDict.stop();
   if(!ph){ box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
   $("reportBox").classList.add("hidden");
@@ -630,7 +705,28 @@ function exPhase(ph){
       await sendEx("write", {text:t, words:words(t)});
     };
   }
-  if(ph === "speak"){
+  if(ph === "speak" && SR){
+    if(exSent.speak){ box.innerHTML = sentHtml("speak"); return; }
+    box.innerHTML = `<div class="tag">Runda 2 · Tala</div><h3>${esc(myScen.t)}</h3>${reminder}
+      <p>Tryck och berätta samma sak med rösten. Texten skrivs medan du pratar.</p>
+      <button class="bigrec" id="exTalk" style="background:var(--violet);color:#0b0f17">🎤 Tala</button>
+      <textarea id="exText" placeholder="Din rapport dyker upp här när du pratar …"></textarea>
+      <div class="timer" id="exInfo" style="margin-top:6px"></div>
+      <div class="timer" id="exTimer">0 s</div>
+      <div class="actions" style="margin-top:12px"><button class="btn b-doc" id="exSend">Skicka röstrapport</button></div>`;
+    startTimer();
+    const tb = $("exTalk");
+    exDict = createDictation({ box: $("exText"),
+      onState: on => { tb.textContent = on ? "■ Klar" : "🎤 Tala igen"; tb.classList.toggle("on", on); },
+      onInfo: t => { const el = $("exInfo"); if(el) el.textContent = t; } });
+    tb.onclick = () => exDict.toggle();
+    $("exSend").onclick = async () => {
+      if(exDict.active){ exDict.stop(); await new Promise(r => setTimeout(r, 800)); }
+      const t = $("exText").value.trim(); if(!t){ $("exInfo").textContent = "Tryck på Tala och berätta först."; return; }
+      await sendEx("speak", {text:t, words:words(t), via:"tal"});
+    };
+  }
+  else if(ph === "speak"){
     if(exSent.speak){ box.innerHTML = sentHtml("speak"); return; }
     const canRec = T.supportsAudio && navigator.mediaDevices && window.MediaRecorder;
     box.innerHTML = `<div class="tag">Runda 2 · Tala</div><h3>${esc(myScen.t)}</h3>${reminder}
@@ -706,10 +802,11 @@ async function toggleRec(){
    --------------------------------------------------------------------- */
 const AGG = {write:{n:0,sum:0,words:0}, speak:{n:0,sum:0,secs:0}, votes:{}};
 function aggReport(r){
-  if(r === null){ AGG.write = {n:0,sum:0,words:0}; AGG.speak = {n:0,sum:0,secs:0}; return; }
+  if(r === null){ AGG.write = {n:0,sum:0,words:0,wn:0}; AGG.speak = {n:0,sum:0,secs:0,words:0,wn:0}; return; }
   if(r.mode !== "write" && r.mode !== "speak") return;
   const a = AGG[r.mode]; a.n++; a.sum += +r.dur || 0;
-  if(r.mode==="write") a.words += +r.words || 0; else a.secs += +r.secs || 0;
+  a.words = (a.words || 0) + (+r.words || 0); if(r.words) a.wn = (a.wn || 0) + 1;
+  if(r.mode==="speak") a.secs += +r.secs || 0;
 }
 function voteCounts(){ const c = {write:0, speak:0}; Object.values(AGG.votes).forEach(v => { if(c[v]!==undefined) c[v]++; }); return c; }
 let rDraw = null;
@@ -720,7 +817,7 @@ function drawResults(){
     for(const [m, key] of [["write","Write"],["speak","Speak"]]){
       const a = AGG[m];
       countTo($("rt"+key), a.n ? a.sum / a.n : null);
-      const extra = m==="write" ? (a.n ? ` · ${Math.round(a.words/a.n)} ord i snitt` : "") : (a.n && a.secs ? ` · ${Math.round(a.secs/a.n)} s inspelat` : "");
+      const extra = a.wn ? ` · ${Math.round(a.words/a.wn)} ord i snitt` : (a.n && a.secs ? ` · ${Math.round(a.secs/a.n)} s inspelat` : "");
       $("rs"+key).textContent = `snittid till skickad rapport · ${a.n} st${extra}`;
       const pct = tot ? Math.round(c[m]/tot*100) : 0;
       $("vb"+key).style.width = pct + "%"; $("vp"+key).textContent = `${c[m]} · ${pct} %`;
