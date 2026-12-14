@@ -130,6 +130,7 @@
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <script>
 /* ------------------------------------------------------------
    INSTÄLLNINGAR – ändra här
@@ -192,15 +193,76 @@ function tick(){ const n=new Date(); $("clock").textContent =
   n.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}); }
 setInterval(tick,10000); tick();
 
-/* Live-nätverket via ntfy.sh (inget konto behövs) */
-function send(msg){ return fetch(RELAY,{method:"POST",body:JSON.stringify(msg)}).catch(()=>{}); }
-function listen(onMsg, statusEl){
+/* ------------------------------------------------------------
+   Live-nätverket: två oberoende, kontofria kanaler.
+   1) MQTT via HiveMQ:s öppna server (WebSocket, port 8884)
+   2) ntfy.sh (först direktström, annars hämtning var 1,5 s)
+   Meddelanden skickas på båda; dubbletter filtreras bort.
+   ------------------------------------------------------------ */
+const MQTT_URL   = "wss://broker.hivemq.com:8884/mqtt";
+const MQTT_TOPIC = "da3/" + TOPIC;
+const seen = new Set();
+const live = {mqtt:false, ntfy:false};
+let mqttClient = null, handler = null, statusBox = null;
+
+function showStatus(){
+  if(!statusBox) return;
+  const on = Object.entries(live).filter(([,v])=>v).map(([k])=>k.toUpperCase());
+  statusBox.innerHTML = on.length
+    ? `Live: <b>ansluten</b> (${on.join(" + ")})`
+    : "Ingen live-anslutning ännu – du kan prova lägena själv. Försöker igen …";
+}
+function receive(raw){
+  try{
+    const m = typeof raw==="string" ? JSON.parse(raw) : raw;
+    if(!m || !m.mid || seen.has(m.mid)) return;
+    seen.add(m.mid); handler && handler(m);
+  }catch(_){}
+}
+function send(msg){
+  msg.mid = Math.random().toString(36).slice(2) + Date.now();
+  const body = JSON.stringify(msg);
+  if(mqttClient && live.mqtt) try{ mqttClient.publish(MQTT_TOPIC, body); }catch(_){}
+  fetch(RELAY,{method:"POST",body}).catch(()=>{});
+}
+function startMqtt(){
+  if(!window.mqtt) return;
+  try{
+    mqttClient = mqtt.connect(MQTT_URL,{clientId:"da3_"+me+"_"+Math.random().toString(16).slice(2,6),
+      reconnectPeriod:3000, connectTimeout:8000, clean:true});
+    mqttClient.on("connect",()=>{ mqttClient.subscribe(MQTT_TOPIC); live.mqtt=true; showStatus(); });
+    mqttClient.on("close",()=>{ live.mqtt=false; showStatus(); });
+    mqttClient.on("error",()=>{});
+    mqttClient.on("message",(_t,payload)=>receive(payload.toString()));
+  }catch(_){}
+}
+function startNtfy(){
+  let since = Math.floor(Date.now()/1000), polling = false;
+  const poll = async () => {
+    try{
+      const r = await fetch(`${RELAY}/json?poll=1&since=${since}`);
+      if(!r.ok) throw 0;
+      live.ntfy = true; showStatus();
+      for(const line of (await r.text()).split("\n")){
+        if(!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if(ev.id) since = ev.id;
+        if(ev.event==="message") receive(ev.message);
+      }
+    }catch(_){ live.ntfy = false; showStatus(); }
+    setTimeout(poll, 1500);
+  };
   try{
     const es = new EventSource(RELAY + "/sse");
-    es.onopen = () => statusEl.innerHTML = "Live: <b>ansluten</b>";
-    es.onerror = () => statusEl.textContent = "Ingen live-anslutning – du kan fortfarande prova lägena själv.";
-    es.onmessage = e => { try{ const m = JSON.parse(JSON.parse(e.data).message); onMsg(m); }catch(_){} };
-  }catch(_){ statusEl.textContent = "Ingen live-anslutning – prova lägena själv."; }
+    es.onopen = () => { live.ntfy = true; showStatus(); };
+    es.onmessage = e => { try{ const ev = JSON.parse(e.data); if(ev.id) since = ev.id; receive(ev.message); }catch(_){} };
+    es.onerror = () => { if(!polling){ polling = true; es.close(); poll(); } };
+  }catch(_){ polling = true; poll(); }
+  setTimeout(()=>{ if(!live.ntfy && !polling){ polling = true; poll(); } }, 5000);
+}
+function listen(onMsg, statusEl){
+  handler = onMsg; statusBox = statusEl; showStatus();
+  startMqtt(); startNtfy();
 }
 
 if(isStage){
@@ -228,7 +290,7 @@ if(isStage){
     $("tryBox").classList.remove("hidden");
     $("intro").textContent = "Du är med. Håll telefonen framme – klockan reagerar när någon i nätverket behöver dig.";
     listen(m=>{ if(m.t==="state") setState(m.s); }, $("liveStatus"));
-    setTimeout(()=>send({t:"join",id:me}), 600);
+    [1000,4000,10000].forEach(ms=>setTimeout(()=>send({t:"join",id:me}), ms)); // scenen räknar unika id
   };
   $("respondBtn").onclick = () => {
     send({t:"respond",id:me});
