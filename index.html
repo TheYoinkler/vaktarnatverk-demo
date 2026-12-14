@@ -102,6 +102,40 @@
   .trans{margin-top:8px;padding:10px;border-radius:10px;background:rgba(180,124,255,.08);border:1px solid rgba(180,124,255,.3);font-size:14px;line-height:1.4}
   .trans .ai{display:block;font-size:11px;color:var(--violet);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
   .trans button{background:none;border:1px solid var(--violet);color:var(--violet);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+  /* Övning */
+  .ex{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:22px}
+  .ex .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--state);font-weight:700}
+  .ex h3{margin:6px 0 8px;font-size:22px;line-height:1.2}
+  .ex p{margin:0 0 12px;color:#c4ccda;font-size:15px;line-height:1.45}
+  .ex .scen{font-size:17px;color:var(--text);line-height:1.5}
+  .ex .bar{height:6px;border-radius:6px;background:#0d121b;overflow:hidden;margin:6px 0 4px}
+  .ex .bar i{display:block;height:100%;width:100%;background:var(--state);transform-origin:left;transition:transform .25s linear}
+  .ex .timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  .ex .peek{background:none;border:0;color:var(--blue);font-size:13px;padding:0;cursor:pointer;margin-bottom:10px}
+  .bigrec{width:110px;height:110px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:block;margin:10px auto}
+  .bigrec.on{animation:pulse 1s infinite;background:#c62828}
+  .vote{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .vote button{appearance:none;border:1px solid var(--line);background:#0d121b;color:var(--text);border-radius:16px;padding:22px 8px;font-size:18px;font-weight:700;cursor:pointer}
+  .vote button.picked{background:var(--violet);color:#0b0f17;border-color:var(--violet)}
+  .b-ex{background:#2a3550;color:var(--text)}
+  .b-ex.on{background:var(--violet);color:#0b0f17}
+  .modetag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:6px;margin-left:6px;background:#2a3550;color:var(--text)}
+
+  /* Resultatvy (?roll=resultat) */
+  #results{width:100%;max-width:1400px;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;gap:36px}
+  #results .eyebrow{color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:clamp(13px,1.3vw,18px);font-weight:600;text-align:center}
+  #results h2{margin:0;text-align:center;font-size:clamp(34px,4.6vw,72px);letter-spacing:-.02em}
+  .rcols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,48px)}
+  .rcol{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,44px);position:relative;overflow:hidden}
+  .rcol .mode{font-size:clamp(14px,1.4vw,20px);letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+  .rcol .num{font-size:clamp(64px,9vw,150px);font-weight:800;line-height:1;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+  .rcol .num small{font-size:.35em;color:var(--muted);font-weight:600;margin-left:6px}
+  .rcol .sub{color:var(--muted);font-size:clamp(14px,1.3vw,20px)}
+  .vbar{height:clamp(14px,1.6vw,22px);border-radius:20px;background:#0d121b;margin-top:clamp(16px,2vw,30px);overflow:hidden}
+  .vbar i{display:block;height:100%;width:0;border-radius:20px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .vline{display:flex;justify-content:space-between;margin-top:10px;font-size:clamp(14px,1.4vw,22px);font-weight:700}
+  .rcol.win{box-shadow:0 0 0 3px var(--violet),0 0 80px rgba(180,124,255,.25)}
+  .rfoot{text-align:center;color:var(--muted);font-size:clamp(13px,1.2vw,18px)}
 </style>
 </head>
 <body>
@@ -156,6 +190,9 @@
     </div>
   </div>
 
+  <!-- Övning: eget scenario, skriv, tala, rösta -->
+  <div class="ex hidden" id="exBox"></div>
+
   <div class="hidden" id="tryBox" style="display:flex;flex-direction:column;align-items:center">
     <p class="note" style="margin-top:26px">Prova lägena själv:</p>
     <div class="row">
@@ -203,6 +240,23 @@
     </div>
     <div class="card wide">
       <div class="toolbar">
+        <h2 style="margin:0">Övning: skrift mot tal</h2>
+        <a class="btn ghost" href="?roll=resultat" target="_blank" style="text-decoration:none;text-align:center">Öppna resultat (helskärm) ↗</a>
+      </div>
+      <div class="ctrl" style="grid-template-columns:repeat(4,1fr)">
+        <button class="btn b-ex" data-send="scen">1 · Dela ut scenarier</button>
+        <button class="btn b-ex" data-send="write">2 · Runda 1: skriv</button>
+        <button class="btn b-ex" data-send="speak">3 · Runda 2: tala</button>
+        <button class="btn b-ex" data-send="vote">4 · Rösta</button>
+      </div>
+      <div class="stats" style="margin-top:18px">
+        <div><div class="big" id="exWrite">0</div><small>skrivna rapporter</small></div>
+        <div><div class="big" id="exSpeak">0</div><small>talade rapporter</small></div>
+        <div><div class="big" id="exVotes">0</div><small>röster</small></div>
+      </div>
+    </div>
+    <div class="card wide">
+      <div class="toolbar">
         <h2 style="margin:0">Inkomna rapporter</h2>
         <button class="btn ghost" id="clearReports">Rensa rapporter</button>
       </div>
@@ -218,6 +272,31 @@
       <div class="reports" id="reports"><div class="empty">Inga rapporter än. Tryck "Dokumentera händelsen" efter videon.</div></div>
     </div>
   </div>
+</section>
+
+<!-- ================= RESULTAT (?roll=resultat) ================= -->
+<section id="results" class="hidden">
+  <div>
+    <div class="eyebrow" id="rEyebrow">Er rapportering · live</div>
+    <h2>Vad funkade bäst?</h2>
+  </div>
+  <div class="rcols">
+    <div class="rcol" id="rcWrite">
+      <div class="mode" style="color:var(--blue)">Skrift</div>
+      <div class="num"><span id="rtWrite">–</span><small>s</small></div>
+      <div class="sub" id="rsWrite">snittid till skickad rapport</div>
+      <div class="vbar"><i id="vbWrite" style="background:var(--blue)"></i></div>
+      <div class="vline"><span>röster</span><span id="vpWrite">0 %</span></div>
+    </div>
+    <div class="rcol" id="rcSpeak">
+      <div class="mode" style="color:var(--violet)">Tal</div>
+      <div class="num"><span id="rtSpeak">–</span><small>s</small></div>
+      <div class="sub" id="rsSpeak">snittid till skickad rapport</div>
+      <div class="vbar"><i id="vbSpeak" style="background:var(--violet)"></i></div>
+      <div class="vline"><span>röster</span><span id="vpSpeak">0 %</span></div>
+    </div>
+  </div>
+  <div class="rfoot" id="rFoot">Väntar på rapporter …</div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -252,12 +331,29 @@ const STATES = {
   alarm:  {color:"--red",   label:"LARM", pulse:true},
   report: {color:"--violet",label:"Dokumentera",    detail:"Du var vittne. Beskriv vad du såg medan minnet är färskt."},
   party:  {color:"--ok",    label:"Party time 🪩",   detail:"Passet är slut. Tryck på knappen och dansa!", party:true},
+  scen:   {color:"--blue",  label:"Ditt scenario",  detail:"Läs noga – du ska rapportera det strax.", ex:true},
+  write:  {color:"--blue",  label:"Runda 1 · Skriv", detail:"Rapportera med tangentbordet.", ex:true},
+  speak:  {color:"--violet",label:"Runda 2 · Tala", detail:"Rapportera med rösten.", ex:true},
+  vote:   {color:"--amber", label:"Rösta",          detail:"Vad funkade bäst för dig?", ex:true},
 };
+
+/* Scenarier – varje mobil får ett eget (styrs av slumpat väktar-id) */
+const SCENARIOS = [
+  {t:"Parfymen", d:"Kl. 19:42, kassa 3. En man i grå jacka och svart keps stoppar en parfym i jackfickan och går snabbt mot utgång B."},
+  {t:"Bråket vid rulltrappan", d:"Kl. 20:15. Två killar, runt 16 år, skriker åt varandra vid rulltrappan. Den ena, i röd hoodie, knuffar den andra som faller men reser sig."},
+  {t:"Barnet som försvann", d:"Kl. 18:30, lekhörnan. En äldre kvinna letar efter sitt barnbarn: flicka, 6 år, gul regnjacka, blå ryggsäck. Senast sedd vid glassbaren."},
+  {t:"Brandlarmet", d:"Kl. 22:05, lastkaj 3. Brandlarmet tjuter. Ingen rök syns, men nödutgången står uppställd med en kartong."},
+  {t:"Personen på bänken", d:"Kl. 21:50, entré B. En person sover på en bänk utan jacka och är kall. Hen svarar trött men vet inte var hen är."},
+  {t:"Bilen i brandgatan", d:"Kl. 19:10. En vit skåpbil står i brandgatan bakom gallerian med motorn igång. Ingen sitter i den. Skylten börjar på ABC."},
+  {t:"Den arga kunden", d:"Kl. 17:55, kassa 1. En kvinna i grön kappa skriker åt personalen och slår handen i disken. Kön backar undan."},
+  {t:"Ryggsäcken", d:"Kl. 20:40, toaletterna plan 2. En svart ryggsäck står under handfatet. Ingen i närheten säger att den är deras."},
+];
 
 /* ===================================================================== */
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const isStage = params.get("roll") === "scen";
+const isResults = params.get("roll") === "resultat";
 const me = "V" + Math.random().toString(36).slice(2,6).toUpperCase();
 const dist = 120 + Math.floor(Math.random()*330);
 let audioCtx = null;
@@ -271,7 +367,7 @@ const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
    submitReport, clearReports, on(event, cb), status(cb)
    --------------------------------------------------------------------- */
 const T = (() => {
-  const cbs = {state:[], joined:[], responders:[], reports:[]};
+  const cbs = {state:[], joined:[], responders:[], reports:[], votes:[]};
   const emit = (ev, v) => cbs[ev].forEach(f=>f(v));
   let statusCb = ()=>{};
   const api = {
@@ -298,14 +394,16 @@ const T = (() => {
     api.respond = id => db.child("responders/"+id).set(true);
     api.clearResponders = () => db.child("responders").remove();
     api.submitReport = r => db.child("reports").push({...r, ts:firebase.database.ServerValue.TIMESTAMP});
-    api.clearReports = () => db.child("reports").remove();
+    api.clearReports = () => { db.child("reports").remove(); db.child("votes").remove(); };
+    db.child("votes").on("value", s => emit("votes", s.val() || {}));
+    api.vote = (id, v) => db.child("votes/"+id).set(v);
     return api;
   }
 
   /* ---------- Reserv: ntfy.sh + MQTT (text endast) ---------- */
   api.kind = "ntfy/MQTT";
   const RELAY = "https://ntfy.sh/" + ROOM, MQTT_URL = "wss://broker.hivemq.com:8884/mqtt", MQTT_TOPIC = "da3/" + ROOM;
-  const seen = new Set(), live = {mqtt:false, ntfy:false}, joined = new Set(), resp = new Set();
+  const seen = new Set(), live = {mqtt:false, ntfy:false}, joined = new Set(), resp = new Set(), votes = {};
   let client = null;
   const report = () => { const on = Object.keys(live).filter(k=>live[k]); statusCb(on.length>0, on.join(" + ").toUpperCase()); };
   const handle = m => {
@@ -315,7 +413,8 @@ const T = (() => {
     if(m.t==="respond"){ resp.add(m.id); emit("responders", resp.size); }
     if(m.t==="clearResp"){ resp.clear(); emit("responders", 0); }
     if(m.t==="report") emit("reports", {key:m.mid, ...m.r, ts:Date.now()});
-    if(m.t==="clearReports") emit("reports", null);
+    if(m.t==="clearReports"){ emit("reports", null); for(const k in votes) delete votes[k]; emit("votes", {}); }
+    if(m.t==="vote"){ votes[m.id] = m.v; emit("votes", {...votes}); }
   };
   const recv = raw => { try{ handle(typeof raw==="string"?JSON.parse(raw):raw); }catch(_){} };
   const send = msg => {
@@ -351,7 +450,8 @@ const T = (() => {
   api.join = id => [800,4000,10000].forEach(ms=>setTimeout(()=>send({t:"join",id}),ms));
   api.respond = id => send({t:"respond",id});
   api.clearResponders = () => send({t:"clearResp"});
-  api.submitReport = r => send({t:"report", r:{id:r.id, text:r.text}});   // ljud går inte via reservkanalen
+  api.submitReport = r => send({t:"report", r:{id:r.id, text:r.text, mode:r.mode, dur:r.dur, words:r.words, scenario:r.scenario}});   // ljud går inte via reservkanalen
+  api.vote = (id, v) => send({t:"vote", id, v});
   api.clearReports = () => send({t:"clearReports"});
   return api;
 })();
@@ -377,6 +477,7 @@ function setState(name){
   $("wDetail").textContent = d;
   $("respondBox").classList.toggle("hidden", !s.ask);
   $("respondBtn").textContent = "Jag går dit";
+  exPhase(s.ex ? name : null);
   $("partyBox").classList.toggle("hidden", name!=="party");
   if(name!=="party") stopParty();
   if(name==="report") openReport();
@@ -491,6 +592,154 @@ $("sendReport").onclick = async () => {
 };
 
 /* ---------------------------------------------------------------------
+   ÖVNING (publik): eget scenario → skriv → tala → rösta
+   --------------------------------------------------------------------- */
+const myScen = SCENARIOS[[...me].reduce((a,c)=>a+c.charCodeAt(0),0) % SCENARIOS.length];
+let exCur = null, exStart = 0, exTick = null, exSent = {}, exRec = null, exChunks = [], exBlob = null, exRecStart = 0, exStream = null, myVote = null;
+const words = t => (t.trim().match(/\S+/g) || []).length;
+
+function exPhase(ph){
+  const box = $("exBox");
+  if(isStage || isResults) return;
+  if(ph === exCur) return;
+  exCur = ph; clearInterval(exTick);
+  if(exRec && exRec.state === "recording") try{ exRec.stop(); }catch(_){}
+  if(!ph){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  $("reportBox").classList.add("hidden");
+  exStart = Date.now();
+  const reminder = `<button class="peek" id="exPeek">Visa scenariot igen</button><p class="scen hidden" id="exScen">${esc(myScen.d)}</p>`;
+  if(ph === "scen"){
+    box.innerHTML = `<div class="tag">Ditt scenario</div><h3>${esc(myScen.t)}</h3>
+      <p class="scen">${esc(myScen.d)}</p>
+      <div class="bar"><i id="exBar"></i></div><div class="timer" id="exTimer">Läs noga – du ska rapportera det strax.</div>`;
+    const T0 = 25;
+    exTick = setInterval(()=>{ const k = Math.min(1,(Date.now()-exStart)/1000/T0); $("exBar").style.transform = `scaleX(${1-k})`; }, 200);
+  }
+  if(ph === "write"){
+    if(exSent.write){ box.innerHTML = sentHtml("write"); return; }
+    box.innerHTML = `<div class="tag">Runda 1 · Skriv</div><h3>${esc(myScen.t)}</h3>${reminder}
+      <p>Skriv vad som hände – vem, var, när och vad du gjorde.</p>
+      <textarea id="exText" placeholder="Skriv din rapport …" autocomplete="off"></textarea>
+      <div class="timer" id="exTimer">0 s</div>
+      <div class="actions" style="margin-top:12px"><button class="btn b-doc" id="exSend">Skicka rapport</button></div>`;
+    $("exText").setAttribute("autocorrect","off");
+    startTimer();
+    $("exSend").onclick = async () => {
+      const t = $("exText").value.trim(); if(!t){ $("exTimer").textContent = "Skriv något först."; return; }
+      await sendEx("write", {text:t, words:words(t)});
+    };
+  }
+  if(ph === "speak"){
+    if(exSent.speak){ box.innerHTML = sentHtml("speak"); return; }
+    const canRec = T.supportsAudio && navigator.mediaDevices && window.MediaRecorder;
+    box.innerHTML = `<div class="tag">Runda 2 · Tala</div><h3>${esc(myScen.t)}</h3>${reminder}
+      <p>Tryck och berätta samma sak med rösten. Tryck igen när du är klar.</p>
+      ${canRec ? `<button class="bigrec" id="exRec">● Spela in</button>` : `<p>Din mobil kan inte spela in här. Använd tangentbordets mikrofon och diktera i rutan.</p><textarea id="exText" placeholder="Tryck på mikrofonen på tangentbordet …"></textarea>`}
+      <audio id="exPrev" controls class="hidden"></audio>
+      <div class="timer" id="exTimer">0 s</div>
+      <div class="actions" style="margin-top:12px"><button class="btn b-doc" id="exSend">Skicka röstrapport</button></div>`;
+    startTimer();
+    if(canRec) $("exRec").onclick = toggleRec;
+    $("exSend").onclick = async () => {
+      if(canRec){
+        if(exRec && exRec.state === "recording"){ exRec.stop(); await new Promise(r=>setTimeout(r,400)); }
+        if(!exBlob){ $("exTimer").textContent = "Spela in först."; return; }
+        const audio = await blobToDataURL(exBlob);
+        await sendEx("speak", {text:"", audio, mime:exBlob.type, secs:Math.round(exBlob._secs||0)});
+      } else {
+        const t = $("exText").value.trim(); if(!t){ $("exTimer").textContent = "Diktera något först."; return; }
+        await sendEx("speak", {text:t, words:words(t)});
+      }
+    };
+  }
+  if(ph === "vote"){
+    box.innerHTML = `<div class="tag">Rösta</div><h3>Vad funkade bäst för dig?</h3>
+      <div class="vote"><button data-v="write">Skrift</button><button data-v="speak">Tal</button></div>
+      <div class="timer" id="exTimer" style="margin-top:12px">${myVote ? "Du kan ändra din röst." : "Tryck på ett alternativ."}</div>`;
+    box.querySelectorAll("[data-v]").forEach(b => {
+      if(b.dataset.v === myVote) b.classList.add("picked");
+      b.onclick = () => { myVote = b.dataset.v; T.vote(me, myVote);
+        box.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("picked", x===b));
+        $("exTimer").textContent = "Tack! Titta på skärmen."; };
+    });
+  }
+  const pk = $("exPeek"); if(pk) pk.onclick = () => { $("exScen").classList.toggle("hidden"); };
+}
+function startTimer(){ exTick = setInterval(()=>{ const el=$("exTimer"); if(el && !el.dataset.msg) el.textContent = Math.round((Date.now()-exStart)/1000) + " s"; }, 500); }
+function sentHtml(mode){
+  const d = exSent[mode];
+  return `<div class="tag">${mode==="write"?"Runda 1 · Skriv":"Runda 2 · Tala"}</div><h3>Skickad ✓</h3>
+    <p>Det tog <b>${d} s</b>. Vänta på nästa steg.</p>`;
+}
+async function sendEx(mode, extra){
+  const dur = Math.round((Date.now()-exStart)/100)/10;
+  $("exSend").disabled = true; $("exSend").textContent = "Skickar …";
+  try{
+    await T.submitReport({id:me, mode, dur, scenario:myScen.t, ...extra});
+    exSent[mode] = dur; clearInterval(exTick); $("exBox").innerHTML = sentHtml(mode);
+  }catch(_){ $("exSend").disabled = false; $("exSend").textContent = "Försök igen"; }
+}
+async function toggleRec(){
+  const b = $("exRec");
+  if(exRec && exRec.state === "recording"){ exRec.stop(); return; }
+  try{ exStream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(_){ $("exTimer").dataset.msg = 1; $("exTimer").textContent = "Mikrofonen nekades – tillåt den i webbläsaren."; return; }
+  const mime = pickMime();
+  exRec = new MediaRecorder(exStream, mime ? {mimeType:mime, audioBitsPerSecond:32000} : {audioBitsPerSecond:32000});
+  exChunks = [];
+  exRec.ondataavailable = e => e.data.size && exChunks.push(e.data);
+  exRec.onstop = () => {
+    exStream.getTracks().forEach(t=>t.stop());
+    exBlob = new Blob(exChunks, {type: exRec.mimeType || mime || "audio/webm"});
+    exBlob._secs = (Date.now()-exRecStart)/1000;
+    $("exPrev").src = URL.createObjectURL(exBlob); $("exPrev").classList.remove("hidden");
+    b.classList.remove("on"); b.textContent = "● Spela in igen";
+  };
+  exRec.start(); exRecStart = Date.now(); exBlob = null;
+  b.classList.add("on"); b.textContent = "■ Stoppa";
+  setTimeout(()=>{ if(exRec && exRec.state==="recording") exRec.stop(); }, 60000);
+}
+
+/* ---------------------------------------------------------------------
+   RESULTAT: räknar snittid och röster från rapporterna
+   --------------------------------------------------------------------- */
+const AGG = {write:{n:0,sum:0,words:0}, speak:{n:0,sum:0,secs:0}, votes:{}};
+function aggReport(r){
+  if(r === null){ AGG.write = {n:0,sum:0,words:0}; AGG.speak = {n:0,sum:0,secs:0}; return; }
+  if(r.mode !== "write" && r.mode !== "speak") return;
+  const a = AGG[r.mode]; a.n++; a.sum += +r.dur || 0;
+  if(r.mode==="write") a.words += +r.words || 0; else a.secs += +r.secs || 0;
+}
+function voteCounts(){ const c = {write:0, speak:0}; Object.values(AGG.votes).forEach(v => { if(c[v]!==undefined) c[v]++; }); return c; }
+let rDraw = null;
+function drawResults(){
+  if(!isResults) return;
+  clearTimeout(rDraw); rDraw = setTimeout(() => {
+    const c = voteCounts(), tot = c.write + c.speak;
+    for(const [m, key] of [["write","Write"],["speak","Speak"]]){
+      const a = AGG[m];
+      countTo($("rt"+key), a.n ? a.sum / a.n : null);
+      const extra = m==="write" ? (a.n ? ` · ${Math.round(a.words/a.n)} ord i snitt` : "") : (a.n && a.secs ? ` · ${Math.round(a.secs/a.n)} s inspelat` : "");
+      $("rs"+key).textContent = `snittid till skickad rapport · ${a.n} st${extra}`;
+      const pct = tot ? Math.round(c[m]/tot*100) : 0;
+      $("vb"+key).style.width = pct + "%"; $("vp"+key).textContent = `${c[m]} · ${pct} %`;
+    }
+    $("rcWrite").classList.toggle("win", tot>0 && c.write > c.speak);
+    $("rcSpeak").classList.toggle("win", tot>0 && c.speak > c.write);
+    const n = AGG.write.n + AGG.speak.n;
+    $("rFoot").textContent = n || tot ? `${n} rapporter · ${tot} röster` : "Väntar på rapporter …";
+  }, 120);
+}
+function countTo(el, val){
+  if(val === null){ el.textContent = "–"; el._v = 0; return; }
+  const from = el._v || 0, to = Math.round(val), t0 = performance.now();
+  const step = now => { const k = Math.min(1,(now-t0)/700), e = 1-Math.pow(1-k,3);
+    el.textContent = Math.round(from + (to-from)*e); if(k<1) requestAnimationFrame(step); else el._v = to; };
+  requestAnimationFrame(step);
+}
+
+/* ---------------------------------------------------------------------
    SCEN: kö för transkribering (modellen körs i modulskriptet längst ner)
    --------------------------------------------------------------------- */
 let asrChain = Promise.resolve();
@@ -514,7 +763,14 @@ function queueTranscription(dataUrl, box){
 function tick(){ $("clock").textContent = new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}); }
 setInterval(tick,10000); tick();
 
-if(isStage){
+if(isResults){
+  $("audience").classList.add("hidden");
+  $("results").classList.remove("hidden");
+  T.on("reports", r => { aggReport(r); drawResults(); });
+  T.on("votes", v => { AGG.votes = v || {}; drawResults(); });
+  T.status(ok => $("rEyebrow").textContent = ok ? "Er rapportering · live" : "Ansluter …");
+  drawResults();
+}else if(isStage){
   $("audience").classList.add("hidden");
   $("presenter").classList.remove("hidden");
   const joinUrl = location.href.split("?")[0];
@@ -523,6 +779,8 @@ if(isStage){
   else $("qr").textContent = "QR-biblioteket kunde inte laddas – visa länken.";
   liveText($("stageStatus"));
   T.on("joined", n => $("joined").textContent = n);
+  T.on("reports", r => { aggReport(r); $("exWrite").textContent = AGG.write.n; $("exSpeak").textContent = AGG.speak.n; });
+  T.on("votes", v => { AGG.votes = v || {}; const c = voteCounts(); $("exVotes").textContent = c.write + c.speak; });
   T.on("responders", n => $("responders").textContent = n);
   let count = 0;
   T.on("reports", r => {
@@ -532,7 +790,8 @@ if(isStage){
     count++; $("repCount").textContent = count;
     const t = r.ts ? new Date(r.ts).toLocaleTimeString("sv-SE") : "";
     const el = document.createElement("div"); el.className = "rep";
-    el.innerHTML = `<div class="meta">Vittne ${esc(r.id)} · ${t}${r.audio?" · 🎙 röst":""}</div>
+    const mt = r.mode==="write" ? `<span class="modetag">SKRIFT · ${esc(r.dur)} s</span>` : r.mode==="speak" ? `<span class="modetag" style="background:var(--violet);color:#0b0f17">TAL · ${esc(r.dur)} s</span>` : "";
+    el.innerHTML = `<div class="meta">${r.scenario?esc(r.scenario)+" · ":""}Vittne ${esc(r.id)} · ${t}${r.audio?" · 🎙 röst":""}${mt}</div>
       ${r.text?`<div class="txt">${esc(r.text)}</div>`:""}
       ${r.audio?`<audio controls preload="none" src="${esc(r.audio)}"></audio>`:""}`;
     box.prepend(el);
@@ -548,6 +807,7 @@ if(isStage){
   document.querySelectorAll("[data-send]").forEach(b => b.onclick = () => {
     const s = b.dataset.send;
     if(s==="amber" || s==="idle") T.clearResponders();
+    document.querySelectorAll(".b-ex").forEach(x => x.classList.toggle("on", x === b));
     const a = $("stageAudio");
     if(s==="party" && a.src){ a.currentTime = 0; a.play().catch(()=>{}); }
     else if(s!=="party"){ a.pause(); }
