@@ -95,6 +95,13 @@
   .empty{color:var(--muted);font-size:14px}
   .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
   .toolbar .btn{width:auto;padding:8px 14px;font-size:13px}
+  .asr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;padding:12px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+  .asr select{background:#0d121b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .asr .btn{width:auto;padding:8px 14px;font-size:13px}
+  .asr .live{flex-basis:100%}
+  .trans{margin-top:8px;padding:10px;border-radius:10px;background:rgba(180,124,255,.08);border:1px solid rgba(180,124,255,.3);font-size:14px;line-height:1.4}
+  .trans .ai{display:block;font-size:11px;color:var(--violet);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .trans button{background:none;border:1px solid var(--violet);color:var(--violet);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
@@ -196,6 +203,15 @@
       <div class="toolbar">
         <h2 style="margin:0">Inkomna rapporter</h2>
         <button class="btn ghost" id="clearReports">Rensa rapporter</button>
+      </div>
+      <div class="asr">
+        <select id="asrModel">
+          <option value="onnx-community/whisper-base">Whisper base – snabb (~80 MB)</option>
+          <option value="onnx-community/whisper-small">Whisper small – bättre svenska (~250 MB)</option>
+        </select>
+        <button class="btn ghost" id="asrLoad">Ladda taligenkänning</button>
+        <label><input type="checkbox" id="asrAuto" checked> Transkribera nya röstnotiser automatiskt</label>
+        <div class="live" id="asrStatus" style="text-align:left;margin:0">Taligenkänningen körs lokalt på den här datorn. Ladda modellen innan presentationen.</div>
       </div>
       <div class="reports" id="reports"><div class="empty">Inga rapporter än. Tryck "Dokumentera händelsen" efter videon.</div></div>
     </div>
@@ -443,6 +459,24 @@ $("sendReport").onclick = async () => {
 };
 
 /* ---------------------------------------------------------------------
+   SCEN: kö för transkribering (modellen körs i modulskriptet längst ner)
+   --------------------------------------------------------------------- */
+let asrChain = Promise.resolve();
+function queueTranscription(dataUrl, box){
+  asrChain = asrChain.then(async () => {
+    const btn = box.querySelector("button");
+    try{
+      if(!window.ASR) throw new Error("Taligenkänningen kunde inte laddas i den här webbläsaren.");
+      if(btn) btn.textContent = window.ASR.ready() ? "Transkriberar …" : "Laddar modellen först …";
+      const text = await window.ASR.transcribe(dataUrl);
+      box.innerHTML = `<span class="ai">AI-transkribering · kontrollera mot ljudet</span>${esc(text || "(inget tal uppfattades)")}`;
+    }catch(err){
+      box.innerHTML = `<span class="ai">Transkribering misslyckades</span>${esc(err.message||err)}`;
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------
    START
    --------------------------------------------------------------------- */
 function tick(){ $("clock").textContent = new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}); }
@@ -470,6 +504,14 @@ if(isStage){
       ${r.text?`<div class="txt">${esc(r.text)}</div>`:""}
       ${r.audio?`<audio controls preload="none" src="${esc(r.audio)}"></audio>`:""}`;
     box.prepend(el);
+    if(r.audio){
+      const tr = document.createElement("div"); tr.className = "trans";
+      const btn = document.createElement("button"); btn.textContent = "Transkribera röstnotisen";
+      tr.appendChild(btn); el.appendChild(tr);
+      const run = () => { btn.disabled = true; btn.textContent = "I kö …"; queueTranscription(r.audio, tr); };
+      btn.onclick = run;
+      if($("asrAuto").checked && window.ASR && window.ASR.ready()) run();
+    }
   });
   document.querySelectorAll("[data-send]").forEach(b => b.onclick = () => {
     const s = b.dataset.send;
@@ -501,6 +543,71 @@ if(isStage){
   document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => setState(b.dataset.try));
 }
 setState("idle");
+</script>
+
+<!-- Lokal taligenkänning (Whisper via Transformers.js) – laddas bara i scenvyn -->
+<script type="module">
+if(new URLSearchParams(location.search).get("roll") === "scen"){
+  const $ = id => document.getElementById(id);
+  let asr = null, loading = null, loadedModel = null;
+  const status = t => $("asrStatus").textContent = t;
+
+  async function load(){
+    const model = $("asrModel").value;
+    if(asr && loadedModel === model) return asr;
+    if(loading) return loading;
+    loading = (async () => {
+      status("Hämtar biblioteket …");
+      const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
+      env.allowLocalModels = false;
+      const files = {};
+      const progress = p => {
+        if(p.status === "progress" && p.total){ files[p.file] = [p.loaded, p.total];
+          const [l,t] = Object.values(files).reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
+          status(`Laddar ner modellen … ${Math.round(l/t*100)} % (${Math.round(t/1e6)} MB, sparas i webbläsaren till nästa gång)`); }
+      };
+      let device = "wasm";
+      if(navigator.gpu){ try{ if(await navigator.gpu.requestAdapter()) device = "webgpu"; }catch(_){} }
+      const opts = device === "webgpu"
+        ? { device, dtype:{ encoder_model:"fp32", decoder_model_merged:"q4" }, progress_callback:progress }
+        : { device, dtype:"q8", progress_callback:progress };
+      try{ asr = await pipeline("automatic-speech-recognition", model, opts); }
+      catch(e){ if(device!=="webgpu") throw e;
+        asr = await pipeline("automatic-speech-recognition", model, { device:"wasm", dtype:"q8", progress_callback:progress });
+        device = "wasm"; }
+      loadedModel = model;
+      status(`Taligenkänning redo (${model.split("/")[1]}, ${device === "webgpu" ? "grafikkort" : "processor"}). Allt körs lokalt.`);
+      $("asrLoad").textContent = "Modellen är laddad ✓";
+      return asr;
+    })();
+    try{ return await loading; } catch(e){ status("Kunde inte ladda modellen: " + (e.message||e)); throw e; }
+    finally{ loading = null; }
+  }
+
+  async function toPcm16k(dataUrl){
+    const buf = await (await fetch(dataUrl)).arrayBuffer();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx({ sampleRate:16000 });
+    const audio = await ctx.decodeAudioData(buf);
+    const ch = audio.numberOfChannels > 1
+      ? audio.getChannelData(0).map((v,i)=> (v + audio.getChannelData(1)[i]) / 2)
+      : audio.getChannelData(0);
+    ctx.close();
+    return ch;
+  }
+
+  window.ASR = {
+    ready: () => !!asr,
+    transcribe: async dataUrl => {
+      const p = await load();
+      const pcm = await toPcm16k(dataUrl);
+      const out = await p(pcm, { language:"swedish", task:"transcribe", chunk_length_s:30 });
+      return (out.text || "").trim();
+    }
+  };
+  $("asrLoad").onclick = () => load().catch(()=>{});
+  $("asrModel").onchange = () => { $("asrLoad").textContent = "Ladda taligenkänning"; };
+}
 </script>
 </body>
 </html>
