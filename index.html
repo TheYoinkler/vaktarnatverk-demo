@@ -143,6 +143,8 @@
     <h3>Dokumentera händelsen</h3>
     <p>Skriv vad du såg, spela in ett röstmeddelande, eller både och. Rapporten går direkt till larmcentralen (scenen).</p>
     <textarea id="repText" placeholder="Vad hände? Vem, var, när, hur såg personen ut, vart tog hen vägen …"></textarea>
+    <button class="btn ghost" id="dictBtn" style="margin-top:10px;max-width:none">🎤 Tala in text</button>
+    <div class="recinfo" id="dictInfo" style="margin-top:6px"></div>
     <div class="rec">
       <button class="recbtn" id="recBtn" aria-label="Spela in">●</button>
       <div class="recinfo" id="recInfo">Tryck för att spela in (max 30 s)</div>
@@ -443,6 +445,36 @@ $("recBtn").onclick = async () => {
     if(s>=30) recorder.stop();
   }, 250);
 };
+/* Tal till text i telefonen (Web Speech API, svenska). Fyller textrutan medan man pratar. */
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $("dictBtn"), info = $("dictInfo"), box = $("repText");
+  if(!SR){
+    btn.classList.add("hidden");
+    info.textContent = "Tips: tryck i textrutan och använd mikrofonknappen på tangentbordet för att diktera.";
+    return;
+  }
+  let rec = null, base = "", active = false;
+  const stop = () => { active = false; try{ rec && rec.stop(); }catch(_){} btn.textContent = "🎤 Tala in text"; };
+  btn.onclick = () => {
+    if(active){ stop(); return; }
+    if(recorder && recorder.state === "recording"){ info.textContent = "Stoppa röstinspelningen först."; return; }
+    rec = new SR(); rec.lang = "sv-SE"; rec.continuous = true; rec.interimResults = true;
+    base = box.value ? box.value.replace(/\s*$/," ") : "";
+    rec.onresult = e => {
+      let fin = "", tmp = "";
+      for(let i=0;i<e.results.length;i++){ const t = e.results[i][0].transcript; e.results[i].isFinal ? fin += t : tmp += t; }
+      box.value = base + fin + tmp;
+    };
+    rec.onerror = e => { info.textContent = e.error === "not-allowed"
+      ? "Mikrofonen nekades. Tillåt mikrofon eller använd tangentbordets diktering."
+      : "Taligenkänningen avbröts (" + e.error + "). Tryck igen för att fortsätta."; stop(); };
+    rec.onend = () => { if(active) stop(); };
+    try{ rec.start(); active = true; btn.textContent = "■ Sluta tala in"; info.textContent = "Lyssnar … prata tydligt. Texten skrivs i rutan ovan."; }
+    catch(_){ info.textContent = "Kunde inte starta taligenkänningen."; }
+  };
+})();
+
 const blobToDataURL = b => new Promise(res => { const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(b); });
 $("sendReport").onclick = async () => {
   const text = $("repText").value.trim();
@@ -545,68 +577,87 @@ if(isStage){
 setState("idle");
 </script>
 
-<!-- Lokal taligenkänning (Whisper via Transformers.js) – laddas bara i scenvyn -->
+<!-- Lokal taligenkänning (Whisper via Transformers.js) i en bakgrundstråd – bara i scenvyn -->
 <script type="module">
 if(new URLSearchParams(location.search).get("roll") === "scen"){
   const $ = id => document.getElementById(id);
-  let asr = null, loading = null, loadedModel = null;
   const status = t => $("asrStatus").textContent = t;
 
-  async function load(){
-    const model = $("asrModel").value;
-    if(asr && loadedModel === model) return asr;
-    if(loading) return loading;
-    loading = (async () => {
-      status("Hämtar biblioteket …");
-      const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
-      env.allowLocalModels = false;
-      const files = {};
-      const progress = p => {
-        if(p.status === "progress" && p.total){ files[p.file] = [p.loaded, p.total];
-          const [l,t] = Object.values(files).reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
-          status(`Laddar ner modellen … ${Math.round(l/t*100)} % (${Math.round(t/1e6)} MB, sparas i webbläsaren till nästa gång)`); }
-      };
-      let device = "wasm";
-      if(navigator.gpu){ try{ if(await navigator.gpu.requestAdapter()) device = "webgpu"; }catch(_){} }
-      const opts = device === "webgpu"
-        ? { device, dtype:{ encoder_model:"fp32", decoder_model_merged:"q4" }, progress_callback:progress }
-        : { device, dtype:"q8", progress_callback:progress };
-      try{ asr = await pipeline("automatic-speech-recognition", model, opts); }
-      catch(e){ if(device!=="webgpu") throw e;
-        asr = await pipeline("automatic-speech-recognition", model, { device:"wasm", dtype:"q8", progress_callback:progress });
-        device = "wasm"; }
-      loadedModel = model;
-      status(`Taligenkänning redo (${model.split("/")[1]}, ${device === "webgpu" ? "grafikkort" : "processor"}). Allt körs lokalt.`);
-      $("asrLoad").textContent = "Modellen är laddad ✓";
-      return asr;
-    })();
-    try{ return await loading; } catch(e){ status("Kunde inte ladda modellen: " + (e.message||e)); throw e; }
-    finally{ loading = null; }
-  }
+  /* Arbetaren kör modellen utanför sidans huvudtråd, så scenvyn fryser inte */
+  const workerCode = `
+    let asr = null, model = null;
+    self.onmessage = async ({ data }) => {
+      const { id, type } = data;
+      try{
+        const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
+        env.allowLocalModels = false;
+        if(type === "load" || !asr || model !== data.model){
+          const files = {};
+          const progress = p => {
+            if(p.status === "progress" && p.total){ files[p.file] = [p.loaded, p.total];
+              let l=0,t=0; for(const [a,b] of Object.values(files)){ l+=a; t+=b; }
+              self.postMessage({ type:"progress", pct:Math.round(l/t*100), mb:Math.round(t/1e6) }); }
+          };
+          let device = "wasm";
+          try{ if(self.navigator.gpu && await self.navigator.gpu.requestAdapter()) device = "webgpu"; }catch(_){}
+          try{
+            asr = await pipeline("automatic-speech-recognition", data.model, device === "webgpu"
+              ? { device, dtype:{ encoder_model:"fp32", decoder_model_merged:"q4" }, progress_callback:progress }
+              : { device, dtype:"q8", progress_callback:progress });
+          }catch(e){
+            if(device !== "webgpu") throw e;
+            device = "wasm";
+            asr = await pipeline("automatic-speech-recognition", data.model, { device, dtype:"q8", progress_callback:progress });
+          }
+          model = data.model;
+          self.postMessage({ type:"ready", device, model });
+        }
+        if(type === "transcribe"){
+          const out = await asr(data.pcm, { language:"swedish", task:"transcribe", chunk_length_s:30 });
+          self.postMessage({ type:"result", id, text:(out.text||"").trim() });
+        }
+      }catch(e){ self.postMessage({ type:"error", id, message:String(e && e.message || e) }); }
+    };`;
+  const worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type:"text/javascript" })), { type:"module" });
+  let ready = false, nextId = 1;
+  const pending = new Map();
+  worker.onmessage = ({ data }) => {
+    if(data.type === "progress") status(`Laddar ner modellen … ${data.pct} % (${data.mb} MB, sparas i webbläsaren till nästa gång)`);
+    if(data.type === "ready"){ ready = true;
+      status(`Taligenkänning redo (${data.model.split("/")[1]}, ${data.device === "webgpu" ? "grafikkort" : "processor"}). Körs lokalt i bakgrunden.`);
+      $("asrLoad").textContent = "Modellen är laddad ✓"; }
+    if(data.type === "result" && pending.has(data.id)){ pending.get(data.id).res(data.text); pending.delete(data.id); }
+    if(data.type === "error"){
+      if(pending.has(data.id)){ pending.get(data.id).rej(new Error(data.message)); pending.delete(data.id); }
+      else status("Kunde inte ladda modellen: " + data.message);
+    }
+  };
+  worker.onerror = e => status("Bakgrundstråden kraschade: " + (e.message || "okänt fel"));
 
   async function toPcm16k(dataUrl){
     const buf = await (await fetch(dataUrl)).arrayBuffer();
     const Ctx = window.AudioContext || window.webkitAudioContext;
     const ctx = new Ctx({ sampleRate:16000 });
     const audio = await ctx.decodeAudioData(buf);
-    const ch = audio.numberOfChannels > 1
-      ? audio.getChannelData(0).map((v,i)=> (v + audio.getChannelData(1)[i]) / 2)
-      : audio.getChannelData(0);
+    const pcm = new Float32Array(audio.getChannelData(0));
     ctx.close();
-    return ch;
+    return pcm;
   }
 
   window.ASR = {
-    ready: () => !!asr,
+    ready: () => ready,
     transcribe: async dataUrl => {
-      const p = await load();
       const pcm = await toPcm16k(dataUrl);
-      const out = await p(pcm, { language:"swedish", task:"transcribe", chunk_length_s:30 });
-      return (out.text || "").trim();
+      const id = nextId++;
+      return new Promise((res, rej) => {
+        pending.set(id, { res, rej });
+        worker.postMessage({ id, type:"transcribe", model:$("asrModel").value, pcm }, [pcm.buffer]);
+        setTimeout(() => { if(pending.has(id)){ pending.delete(id); rej(new Error("Tog för lång tid (över 2 min). Prova base-modellen.")); } }, 120000);
+      });
     }
   };
-  $("asrLoad").onclick = () => load().catch(()=>{});
-  $("asrModel").onchange = () => { $("asrLoad").textContent = "Ladda taligenkänning"; };
+  $("asrLoad").onclick = () => { status("Hämtar biblioteket …"); worker.postMessage({ type:"load", model:$("asrModel").value }); };
+  $("asrModel").onchange = () => { ready = false; $("asrLoad").textContent = "Ladda taligenkänning"; };
 }
 </script>
 </body>
