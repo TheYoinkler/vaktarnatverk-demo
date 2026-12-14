@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0F1828">
-<title>Väktarnätverket</title>
+<title>Guard Network</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -101,7 +101,7 @@
   .draft{display:none;margin:0 0 10px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
   .listening .draft{display:block}
   .draft .words{font-family:var(--words);font-size:20px;line-height:1.45;min-height:29px}
-  .draft .words:empty::before{content:"Lyssnar … säg vad du ser.";color:var(--muted);font-style:italic}
+  .draft .words:empty::before{content:"Listening … say what you see.";color:var(--muted);font-style:italic}
   .draft .words::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--vis);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(2) infinite}
   @keyframes blink{50%{opacity:0}}
   .wave{display:flex;gap:3px;align-items:center;height:18px;margin-top:10px}
@@ -222,20 +222,20 @@
   <section class="onboard" id="onboard">
     <div class="mark">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#D7E823" stroke-width="4"/><circle cx="17" cy="17" r="5" fill="#E9EDF4"/></svg>
-      <b id="appName">Väktarnätverket</b>
+      <b id="appName">Guard Network</b>
     </div>
-    <h1>Ditt pass börjar nu.</h1>
-    <p>Logga det du ser och gör – säg det högt eller skriv. Larmet finns här när det behövs.</p>
-    <button class="btn" id="joinBtn">Gå med</button>
-    <div class="fine">Inget konto behövs. Mobilen frågar om mikrofonen första gången du pratar.</div>
+    <h1>Your shift starts now.</h1>
+    <p>Log what you see and do – say it out loud or type it. The alarm is here if you need it.</p>
+    <button class="btn" id="joinBtn">Join</button>
+    <div class="fine">No account needed. Your phone will ask for the microphone the first time you speak.</div>
   </section>
 
   <div id="app" class="hidden" style="display:flex;flex-direction:column;height:100%">
     <header class="top">
       <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#26355A" stroke-width="5"/><circle id="ringArc" cx="20" cy="20" r="16" fill="none" stroke="var(--state)" stroke-width="5"/><circle cx="20" cy="20" r="6" fill="#E9EDF4"/></svg>
-      <div class="who"><b id="whoName">Väktare</b><span id="whoSub">Nattpass i Köpcentrum Norr</span></div>
-      <div class="live" id="livePill"><i></i><span>Ansluter</span></div>
-      <button class="alarm-btn" id="alarmBtn">Larm</button>
+      <div class="who"><b id="whoName">Guard</b><span id="whoSub">Night shift at North Mall</span></div>
+      <div class="live" id="livePill"><i></i><span>Connecting</span></div>
+      <button class="alarm-btn" id="alarmBtn">Alarm</button>
     </header>
     <div id="banner"></div>
     <main class="thread" id="thread" aria-live="polite"></main>
@@ -244,13 +244,13 @@
       <div class="draft" id="draft"><div class="words" id="draftWords"></div><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="row-in">
         <div class="field">
-          <label class="sr" for="msg">Logga något</label>
-          <textarea id="msg" rows="1" placeholder="Logga något du sett eller gjort …"></textarea>
-          <button class="send" id="sendBtn" aria-label="Skicka" disabled>
+          <label class="sr" for="msg">Log something</label>
+          <textarea id="msg" rows="1" placeholder="Log something you saw or did …"></textarea>
+          <button class="send" id="sendBtn" aria-label="Send" disabled>
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V3M3.5 8.5 9 3l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
-        <button class="mic" id="micBtn" aria-label="Tala">
+        <button class="mic" id="micBtn" aria-label="Speak">
           <svg id="micIcon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
@@ -261,11 +261,11 @@
 
 <div class="sheet-bg hidden" id="sheetBg">
   <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
-    <h2 id="sheetTitle">Larm</h2>
-    <p>Bara för demo – här skickas inget på riktigt.</p>
-    <button class="act" style="background:var(--amber);color:#1a1204" data-local="amber">Be om stöd<span>Närmaste kollegor ser var du är</span></button>
-    <button class="act" style="background:var(--red);color:#22070a" data-local="alarm">Larma<span>Larmcentral och 112 får din position</span></button>
-    <button class="btn quiet" id="sheetClose">Stäng</button>
+    <h2 id="sheetTitle">Alarm</h2>
+    <p>Demo only – nothing is actually sent.</p>
+    <button class="act" style="background:var(--amber);color:#1a1204" data-local="amber">Ask for backup<span>Your nearest colleagues see where you are</span></button>
+    <button class="act" style="background:var(--red);color:#22070a" data-local="alarm">Raise the alarm<span>The control room and 112 get your location</span></button>
+    <button class="btn quiet" id="sheetClose">Close</button>
   </div>
 </div>
 
@@ -274,75 +274,75 @@
   <aside class="side left">
     <div class="brand">
       <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#D7E823" stroke-width="4"/><circle cx="17" cy="17" r="5" fill="#E9EDF4"/></svg>
-      <b id="stageName">Väktarnätverket</b>
+      <b id="stageName">Guard Network</b>
     </div>
     <div>
       <div class="qrbox" id="qr"></div>
       <p class="url" id="joinUrl"></p>
     </div>
-    <div class="count"><b id="joined">0</b><span>väktare på passet</span></div>
+    <div class="count"><b id="joined">0</b><span>guards on shift</span></div>
     <div class="counts">
-      <div class="count"><b id="exWrite">0</b><span>skrivna rapporter</span></div>
-      <div class="count"><b id="exSpeak">0</b><span>talade rapporter</span></div>
-      <div class="count"><b id="exVotes">0</b><span>röster</span></div>
-      <div class="count"><b id="responders">0</b><span>på väg som stöd</span></div>
+      <div class="count"><b id="exWrite">0</b><span>written reports</span></div>
+      <div class="count"><b id="exSpeak">0</b><span>spoken reports</span></div>
+      <div class="count"><b id="exVotes">0</b><span>votes</span></div>
+      <div class="count"><b id="responders">0</b><span>on their way to help</span></div>
     </div>
-    <div class="live" id="stageStatus"><i></i><span>Ansluter</span></div>
+    <div class="live" id="stageStatus"><i></i><span>Connecting</span></div>
   </aside>
 
   <main class="feed">
     <div class="feedhead">
-      <div><h1>Passloggen</h1><p id="feedCount">Allt som rapporteras dyker upp här direkt.</p></div>
-      <div class="tabs" role="group" aria-label="Visa">
-        <button data-f="all" aria-pressed="true">Allt</button>
-        <button data-f="speak" aria-pressed="false">Tal</button>
-        <button data-f="write" aria-pressed="false">Skrift</button>
-        <button data-f="log" aria-pressed="false">Logg</button>
+      <div><h1>Shift log</h1><p id="feedCount">Everything reported shows up here instantly.</p></div>
+      <div class="tabs" role="group" aria-label="Show">
+        <button data-f="all" aria-pressed="true">All</button>
+        <button data-f="speak" aria-pressed="false">Spoken</button>
+        <button data-f="write" aria-pressed="false">Written</button>
+        <button data-f="log" aria-pressed="false">Log</button>
       </div>
     </div>
     <div class="list" id="reports">
-      <div class="empty" id="emptyFeed"><b>Inget loggat än</b>Be publiken scanna koden och säga något i mobilen – det hamnar här.</div>
+      <div class="empty" id="emptyFeed"><b>Nothing logged yet</b>Ask the audience to scan the code and say something into their phone – it will appear here.</div>
     </div>
   </main>
 
   <aside class="side right">
     <div>
-      <p class="h">Övning: skrift mot tal</p>
+      <p class="h">Exercise: writing vs. speaking</p>
       <div class="steps">
-        <button class="step" data-send="scen"><span>1</span>Dela ut scenarier</button>
-        <button class="step" data-send="write"><span>2</span>Runda 1: skriv</button>
-        <button class="step" data-send="speak"><span>3</span>Runda 2: tala</button>
-        <button class="step" data-send="vote"><span>4</span>Rösta</button>
+        <button class="step" data-send="scen"><span>1</span>Hand out scenarios</button>
+        <button class="step" data-send="write"><span>2</span>Round 1: write</button>
+        <button class="step" data-send="speak"><span>3</span>Round 2: speak</button>
+        <button class="step" data-send="vote"><span>4</span>Vote</button>
       </div>
     </div>
-    <a class="linkbtn" href="?roll=resultat" target="_blank" rel="noopener">Öppna resultatet i nytt fönster</a>
+    <a class="linkbtn" href="?roll=resultat" target="_blank" rel="noopener">Open the results in a new window</a>
     <div>
-      <p class="h">Larm och signaler</p>
+      <p class="h">Alarms and signals</p>
       <div class="sig">
-        <button data-send="memory"><i style="background:var(--blue)"></i>Platsminne</button>
+        <button data-send="memory"><i style="background:var(--blue)"></i>Location note</button>
         <button data-send="amber"><i style="background:var(--amber)"></i>Amber</button>
-        <button data-send="alarm"><i style="background:var(--red)"></i>Larm</button>
-        <button data-send="idle"><i style="background:var(--ok)"></i>Återställ</button>
+        <button data-send="alarm"><i style="background:var(--red)"></i>Alarm</button>
+        <button data-send="idle"><i style="background:var(--ok)"></i>Reset</button>
       </div>
     </div>
     <details>
-      <summary>Mer</summary>
+      <summary>More</summary>
       <div class="more">
-        <button class="smallbtn" data-send="report">Be alla dokumentera en händelse</button>
+        <button class="smallbtn" data-send="report">Ask everyone to document an incident</button>
         <button class="smallbtn" data-send="party">Party time</button>
-        <span>Musik som spelas här vid Party time (laddas inte upp):</span>
+        <span>Music to play here at Party time (stays on this computer):</span>
         <input type="file" id="partyFile" accept="audio/*">
         <span id="partyFileInfo"></span>
         <audio id="stageAudio" class="hidden"></audio>
-        <span style="margin-top:6px">Transkribering av ljudinspelningar (körs på den här datorn):</span>
+        <span style="margin-top:6px">Transcription of audio recordings (runs on this computer):</span>
         <select id="asrModel">
-          <option value="onnx-community/whisper-base">Whisper base – snabb</option>
-          <option value="onnx-community/whisper-small">Whisper small – bättre svenska</option>
+          <option value="onnx-community/whisper-base">Whisper base – fast</option>
+          <option value="onnx-community/whisper-small">Whisper small – more accurate</option>
         </select>
-        <button class="smallbtn" id="asrLoad">Ladda taligenkänning</button>
-        <label><input type="checkbox" id="asrAuto" checked> Transkribera nya ljudinspelningar</label>
-        <span id="asrStatus">Behövs bara för mobiler som spelar in ljud i stället för att skriva texten direkt.</span>
-        <button class="smallbtn danger" id="clearReports">Töm loggen och rösterna</button>
+        <button class="smallbtn" id="asrLoad">Load speech recognition</button>
+        <label><input type="checkbox" id="asrAuto" checked> Transcribe new audio recordings</label>
+        <span id="asrStatus">Only needed for phones that record audio instead of writing the text directly.</span>
+        <button class="smallbtn danger" id="clearReports">Clear the log and votes</button>
       </div>
     </details>
   </aside>
@@ -351,28 +351,28 @@
 <!-- ============================== RESULTAT ============================== -->
 <section id="results" class="hidden">
   <header>
-    <p id="rEyebrow">Ansluter …</p>
-    <h1>Vad funkade bäst?</h1>
+    <p id="rEyebrow">Connecting …</p>
+    <h1>What worked best?</h1>
   </header>
   <div class="rcols">
     <div class="rcol" id="rcWrite">
-      <h2 style="color:#a9d1ff">Skrift</h2>
-      <div class="rnum"><b id="rtWrite">–</b><span>sekunder</span></div>
-      <div class="rsub" id="rsWrite">i snitt till skickad rapport</div>
+      <h2 style="color:#a9d1ff">Writing</h2>
+      <div class="rnum"><b id="rtWrite">–</b><span>seconds</span></div>
+      <div class="rsub" id="rsWrite">on average to send a report</div>
       <div class="vbar"><i id="vbWrite" style="background:var(--blue)"></i></div>
-      <div class="vline"><span>Röster</span><b id="vpWrite">0</b></div>
+      <div class="vline"><span>Votes</span><b id="vpWrite">0</b></div>
       <div class="rquote" id="rqWrite"></div>
     </div>
     <div class="rcol" id="rcSpeak">
-      <h2 style="color:#d7bfff">Tal</h2>
-      <div class="rnum"><b id="rtSpeak">–</b><span>sekunder</span></div>
-      <div class="rsub" id="rsSpeak">i snitt till skickad rapport</div>
+      <h2 style="color:#d7bfff">Speaking</h2>
+      <div class="rnum"><b id="rtSpeak">–</b><span>seconds</span></div>
+      <div class="rsub" id="rsSpeak">on average to send a report</div>
       <div class="vbar"><i id="vbSpeak" style="background:var(--violet)"></i></div>
-      <div class="vline"><span>Röster</span><b id="vpSpeak">0</b></div>
+      <div class="vline"><span>Votes</span><b id="vpSpeak">0</b></div>
       <div class="rquote" id="rqSpeak"></div>
     </div>
   </div>
-  <div class="rfoot" id="rFoot">Väntar på rapporter …</div>
+  <div class="rfoot" id="rFoot">Waiting for reports …</div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -383,8 +383,8 @@
 /* =====================================================================
    INSTÄLLNINGAR
    ===================================================================== */
-const APP_NAME = "Väktarnätverket";
-const APP_VERSION = "v10";
+const APP_NAME = "Guard Network";
+const APP_VERSION = "v11";
 const ROOM = "da3-vaktarnat-k7q2m9x4";
 const PARTY_VIDEO_ID = "2Abk1jAONjw";
 const FIREBASE_CONFIG = {
@@ -398,14 +398,14 @@ const FIREBASE_CONFIG = {
 };
 
 const SCENARIOS = [
-  {t:"Parfymen", d:"Kl. 19:42, kassa 3. En man i grå jacka och svart keps stoppar en parfym i jackfickan och går snabbt mot utgång B."},
-  {t:"Bråket vid rulltrappan", d:"Kl. 20:15. Två killar, runt 16 år, skriker åt varandra vid rulltrappan. Den ena, i röd hoodie, knuffar den andra som faller men reser sig."},
-  {t:"Barnet som försvann", d:"Kl. 18:30, lekhörnan. En äldre kvinna letar efter sitt barnbarn: flicka, 6 år, gul regnjacka, blå ryggsäck. Senast sedd vid glassbaren."},
-  {t:"Brandlarmet", d:"Kl. 22:05, lastkaj 3. Brandlarmet tjuter. Ingen rök syns, men nödutgången står uppställd med en kartong."},
-  {t:"Personen på bänken", d:"Kl. 21:50, entré B. En person sover på en bänk utan jacka och är kall. Hen svarar trött men vet inte var hen är."},
-  {t:"Bilen i brandgatan", d:"Kl. 19:10. En vit skåpbil står i brandgatan bakom gallerian med motorn igång. Ingen sitter i den. Skylten börjar på ABC."},
-  {t:"Den arga kunden", d:"Kl. 17:55, kassa 1. En kvinna i grön kappa skriker åt personalen och slår handen i disken. Kön backar undan."},
-  {t:"Ryggsäcken", d:"Kl. 20:40, toaletterna plan 2. En svart ryggsäck står under handfatet. Ingen i närheten säger att den är deras."},
+  {t:"The perfume", d:"7:42 pm, checkout 3. A man in a grey jacket and a black cap slips a bottle of perfume into his jacket pocket and walks quickly towards exit B."},
+  {t:"The fight by the escalator", d:"8:15 pm. Two boys, around 16, are shouting at each other by the escalator. One of them, in a red hoodie, shoves the other, who falls but gets back up."},
+  {t:"The missing child", d:"6:30 pm, the play area. An elderly woman is looking for her granddaughter: 6 years old, yellow raincoat, blue backpack. Last seen by the ice cream bar."},
+  {t:"The fire alarm", d:"10:05 pm, loading dock 3. The fire alarm is going off. There is no smoke, but the emergency exit has been propped open with a cardboard box."},
+  {t:"The person on the bench", d:"9:50 pm, entrance B. Someone is asleep on a bench without a jacket and feels cold. They answer sleepily but do not know where they are."},
+  {t:"The van in the fire lane", d:"7:10 pm. A white van is parked in the fire lane behind the mall with its engine running. Nobody is inside. The number plate starts with ABC."},
+  {t:"The angry customer", d:"5:55 pm, checkout 1. A woman in a green coat is shouting at the staff and slams her hand on the counter. The queue backs away."},
+  {t:"The backpack", d:"8:40 pm, the toilets on level 2. A black backpack has been left under the sink. Nobody nearby says it is theirs."},
 ];
 const STATE_COLOR = {idle:"--ok", memory:"--blue", amber:"--amber", alarm:"--red", report:"--violet", party:"--vis",
                      scen:"--blue", write:"--blue", speak:"--violet", vote:"--vis"};
@@ -418,8 +418,8 @@ const isResults = params.get("roll") === "resultat";
 const me = "V" + Math.random().toString(36).slice(2,6).toUpperCase();
 const dist = 120 + Math.floor(Math.random()*330);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const clock = (d = new Date()) => d.toLocaleTimeString("sv-SE", {hour:"2-digit", minute:"2-digit"});
-const fmtS = v => Number(v).toLocaleString("sv-SE", {maximumFractionDigits:1});
+const clock = (d = new Date()) => d.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
+const fmtS = v => Number(v).toLocaleString("en-GB", {maximumFractionDigits:1});
 const words = t => (String(t).trim().match(/\S+/g) || []).length;
 let audioCtx = null;
 document.title = APP_NAME;
@@ -523,7 +523,7 @@ const T = (() => {
 
 
 function liveStatus(el){
-  T.status((ok, via) => { el.classList.toggle("on", ok); el.querySelector("span").textContent = ok ? "Live" : "Ansluter"; el.title = via || ""; });
+  T.status((ok, via) => { el.classList.toggle("on", ok); el.querySelector("span").textContent = ok ? "Live" : "Connecting"; el.title = via || ""; });
 }
 
 /* ---------------------------------------------------------------------
@@ -613,7 +613,7 @@ function createDictation({box, onState = ()=>{}, onInfo = ()=>{}}){
   };
   const session = () => {
     rec = new SR();
-    rec.lang = "sv-SE"; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 1;
     rec.continuous = !IS_ANDROID;
     rec.onresult = e => {
       if(IS_ANDROID){
@@ -636,30 +636,30 @@ function createDictation({box, onState = ()=>{}, onInfo = ()=>{}}){
     };
     rec.onerror = e => {
       if(e.error === "no-speech" || e.error === "aborted") return;   // startas om i onend
-      if(e.error === "not-allowed" || e.error === "service-not-allowed"){ onInfo("Mikrofonen nekades. Tillåt mikrofon i webbläsaren, eller skriv/diktera med tangentbordet."); stop(); return; }
-      if(e.error === "network"){ onInfo("Taligenkänningen behöver internet. Prova igen, eller diktera med tangentbordet."); stop(); return; }
-      onInfo("Taligenkänningen avbröts (" + e.error + ").");
+      if(e.error === "not-allowed" || e.error === "service-not-allowed"){ onInfo("Microphone access was denied. Allow it in your browser, or type or dictate with the keyboard."); stop(); return; }
+      if(e.error === "network"){ onInfo("Speech recognition needs an internet connection. Try again, or dictate with the keyboard."); stop(); return; }
+      onInfo("Speech recognition stopped (" + e.error + ").");
     };
     rec.onend = () => {
       commit(); render();
       if(!active) return;
-      if(++restarts > 25){ onInfo("Taligenkänningen stannade. Tryck igen för att fortsätta."); stop(); return; }
+      if(++restarts > 25){ onInfo("Speech recognition stopped. Tap again to continue."); stop(); return; }
       setTimeout(() => { if(!active) return; try{ session(); rec.start(); }
-        catch(_){ onInfo("Tryck igen för att fortsätta prata."); stop(); } }, 150);
+        catch(_){ onInfo("Tap again to keep talking."); stop(); } }, 150);
     };
     return rec;
   };
   function start(){
     if(active) return;
     base = normTxt(box.value); segs = []; sessFinal = sessInterim = ""; restarts = 0;
-    try{ session(); rec.start(); active = true; box.readOnly = true; onState(true); onInfo("Lyssnar … prata tydligt. Texten visas i rutan."); }
-    catch(_){ onInfo("Kunde inte starta taligenkänningen."); }
+    try{ session(); rec.start(); active = true; box.readOnly = true; onState(true); onInfo("Listening … speak clearly. The text appears as you talk."); }
+    catch(_){ onInfo("Speech recognition could not start."); }
   }
   function stop(){
     if(!active) return;
     active = false; box.readOnly = false; onState(false);
     try{ rec && rec.stop(); }catch(_){}
-    setTimeout(() => { commit(); render(); onInfo("Klart. Rätta texten om något blev fel."); }, 700);
+    setTimeout(() => { commit(); render(); onInfo("Done. Fix the text if anything came out wrong."); }, 700);
   }
   return { start, stop, toggle(){ active ? stop() : start(); }, get active(){ return active; } };
 }
@@ -702,9 +702,9 @@ function addCard(html, color){
 }
 function addMine({text, audioUrl, m, dur}){
   const d = document.createElement("div"); d.className = "mine";
-  const tag = m === "speak" ? `<span class="chip tal">Tal</span>` : m === "write" ? `<span class="chip skrift">Skrift</span>` : m === "report" ? `<span class="chip">Rapport</span>` : `<span class="chip">Logg</span>`;
+  const tag = m === "speak" ? `<span class="chip tal">Spoken</span>` : m === "write" ? `<span class="chip skrift">Written</span>` : m === "report" ? `<span class="chip">Report</span>` : `<span class="chip">Log</span>`;
   d.innerHTML = (text ? `<div class="words">${esc(text)}</div>` : "") + (audioUrl ? `<audio controls src="${audioUrl}"></audio>` : "") +
-    `<div class="meta">${tag}${dur != null ? `<span class="chip">${fmtS(dur)} s</span>` : ""}<span class="chip ok">Skickad ${clock()}</span></div>`;
+    `<div class="meta">${tag}${dur != null ? `<span class="chip">${fmtS(dur)} s</span>` : ""}<span class="chip ok">Sent ${clock()}</span></div>`;
   thread().appendChild(d); scrollDown();
 }
 
@@ -715,11 +715,11 @@ function setMode(m){
   mic.classList.toggle("big", m === "speak");
   mic.disabled = m === "write";
   msg.readOnly = false;
-  if(m === "write"){ msg.placeholder = "Skriv din rapport …"; }
-  else if(m === "speak"){ msg.placeholder = SR ? "Tryck på mikrofonen och berätta …" : "Tryck på mikrofonen för att spela in …"; }
-  else if(m === "report"){ msg.placeholder = "Beskriv vad du såg …"; }
-  else { msg.placeholder = "Logga något du sett eller gjort …"; }
-  const labels = {write:"Runda 1: skriv", speak:"Runda 2: tala", report:"Dokumentera händelsen"};
+  if(m === "write"){ msg.placeholder = "Write your report …"; }
+  else if(m === "speak"){ msg.placeholder = SR ? "Tap the microphone and tell us …" : "Tap the microphone to record …"; }
+  else if(m === "report"){ msg.placeholder = "Describe what you saw …"; }
+  else { msg.placeholder = "Log something you saw or did …"; }
+  const labels = {write:"Round 1: write", speak:"Round 2: speak", report:"Document the incident"};
   if(labels[m]){
     ph.classList.remove("hidden"); $("phaseLabel").innerHTML = `<b>${labels[m]}</b>`;
     phaseStart = Date.now(); $("phaseTime").textContent = "0 s";
@@ -738,27 +738,27 @@ function setState(name){
   renderBanner(name);
   if(dict && dict.active) dict.stop();
   if(name === "idle"){ if(mode !== "log") setMode("log"); return; }
-  if(name === "memory") addCard(`<div class="kind"><i></i>Platsminne</div><p class="quote">Lastkajen: en grupp brukar hänga här efter 23. En dörr har tagits i.</p><p style="margin-top:8px">Från en kollega, i förrgår</p>`, "--blue");
-  if(name === "report"){ addCard(`<div class="kind"><i></i>Larmcentralen ber om en rapport</div><p>Du var vittne. Beskriv vad du såg medan minnet är färskt – prata eller skriv.</p>`, "--violet"); setMode("report"); }
-  if(name === "party") addCard(`<div class="kind"><i></i>Passet är slut</div><p>Bra jobbat ikväll.</p><button class="btn" style="margin-top:12px" id="partyGo">Spela musiken</button><div class="player hidden" id="partyPlayer"></div>`, "--vis");
+  if(name === "memory") addCard(`<div class="kind"><i></i>Location note</div><p class="quote">Loading dock: a group often hangs around here after 11 pm. Someone has tried the door.</p><p style="margin-top:8px">From a colleague, two days ago</p>`, "--blue");
+  if(name === "report"){ addCard(`<div class="kind"><i></i>The control room needs a report</div><p>You were a witness. Describe what you saw while it is still fresh – speak or type.</p>`, "--violet"); setMode("report"); }
+  if(name === "party") addCard(`<div class="kind"><i></i>Your shift is over</div><p>Good work tonight.</p><button class="btn" style="margin-top:12px" id="partyGo">Play the music</button><div class="player hidden" id="partyPlayer"></div>`, "--vis");
   if(name === "party") $("partyGo").onclick = () => { const p = $("partyPlayer"); p.classList.remove("hidden");
-    p.innerHTML = `<iframe src="https://www.youtube.com/embed/${PARTY_VIDEO_ID}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Musik"></iframe>`; $("partyGo").remove(); };
+    p.innerHTML = `<iframe src="https://www.youtube.com/embed/${PARTY_VIDEO_ID}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Music"></iframe>`; $("partyGo").remove(); };
   if(name === "scen"){
-    const c = addCard(`<div class="kind"><i></i>Ditt scenario</div><h3>${esc(myScen.t)}</h3><p class="quote">${esc(myScen.d)}</p><div class="bar"><i id="scenBar"></i></div><p style="margin-top:8px;font-size:13px;color:var(--muted)">Läs noga. Du ska rapportera det två gånger – först i skrift, sedan med rösten.</p>`, "--blue");
+    const c = addCard(`<div class="kind"><i></i>Your scenario</div><h3>${esc(myScen.t)}</h3><p class="quote">${esc(myScen.d)}</p><div class="bar"><i id="scenBar"></i></div><p style="margin-top:8px;font-size:13px;color:var(--muted)">Read carefully. You will report it twice – first in writing, then by voice.</p>`, "--blue");
     const t0 = Date.now(); const iv = setInterval(() => { const b = $("scenBar"); if(!b){ clearInterval(iv); return; }
       const k = Math.min(1, (Date.now() - t0) / 25000); b.style.transform = `scaleX(${1 - k})`; if(k >= 1) clearInterval(iv); }, 200);
   }
   if(name === "write"){
-    if(sent.write){ addSys("Du har redan skickat din skrivna rapport."); return; }
-    scenarioReminder("Runda 1: skriv vad som hände. Vem, var, när – och vad du gjorde."); setMode("write"); $("msg").focus();
+    if(sent.write){ addSys("You have already sent your written report."); return; }
+    scenarioReminder("Round 1: write down what happened. Who, where, when – and what you did."); setMode("write"); $("msg").focus();
   }
   if(name === "speak"){
-    if(sent.speak){ addSys("Du har redan skickat din talade rapport."); return; }
-    scenarioReminder(SR ? "Runda 2: berätta samma sak med rösten. Tryck på mikrofonen – texten skrivs medan du pratar." : "Runda 2: spela in samma sak med rösten. Tryck på mikrofonen för att börja och sluta.");
+    if(sent.speak){ addSys("You have already sent your spoken report."); return; }
+    scenarioReminder(SR ? "Round 2: tell us the same thing by voice. Tap the microphone – the text appears as you speak." : "Round 2: record the same thing by voice. Tap the microphone to start and stop.");
     setMode("speak");
   }
   if(name === "vote"){
-    const c = addCard(`<div class="kind"><i></i>Rösta</div><h3>Vad funkade bäst för dig?</h3><div class="choices"><button data-v="write" aria-pressed="false">Skrift</button><button data-v="speak" aria-pressed="false">Tal</button></div>`, "--vis");
+    const c = addCard(`<div class="kind"><i></i>Vote</div><h3>What worked best for you?</h3><div class="choices"><button data-v="write" aria-pressed="false">Writing</button><button data-v="speak" aria-pressed="false">Speaking</button></div>`, "--vis");
     c.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
       myVote = b.dataset.v; T.vote(me, myVote);
       c.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -767,17 +767,17 @@ function setState(name){
   }
 }
 function scenarioReminder(text){
-  const c = addCard(`<div class="kind"><i></i>${esc(myScen.t)}</div><p>${esc(text)}</p><button class="peek">Visa scenariot igen</button><p class="quote hidden" style="margin-top:8px">${esc(myScen.d)}</p>`);
-  c.querySelector(".peek").onclick = e => { c.querySelector(".quote").classList.toggle("hidden"); e.target.textContent = c.querySelector(".quote").classList.contains("hidden") ? "Visa scenariot igen" : "Dölj scenariot"; };
+  const c = addCard(`<div class="kind"><i></i>${esc(myScen.t)}</div><p>${esc(text)}</p><button class="peek">Show the scenario again</button><p class="quote hidden" style="margin-top:8px">${esc(myScen.d)}</p>`);
+  c.querySelector(".peek").onclick = e => { c.querySelector(".quote").classList.toggle("hidden"); e.target.textContent = c.querySelector(".quote").classList.contains("hidden") ? "Show the scenario again" : "Hide the scenario"; };
 }
 function renderBanner(name){
   const b = $("banner");
   if(name === "amber"){
-    b.innerHTML = `<div class="banner amber" role="alert"><b>En kollega behöver stöd</b><span>Lina, 300 m bort, känner sig otrygg. Du är ${dist} m från henne.</span><div class="row"><button id="goBtn">Jag går dit</button><button class="alt" id="noBtn">Kan inte nu</button></div></div>`;
-    $("goBtn").onclick = () => { T.respond(me); $("goBtn").textContent = "Lina ser att du kommer"; $("goBtn").disabled = true; };
+    b.innerHTML = `<div class="banner amber" role="alert"><b>A colleague needs backup</b><span>Lina, 300 m away, feels unsafe. You are ${dist} m from her.</span><div class="row"><button id="goBtn">I’m on my way</button><button class="alt" id="noBtn">Can’t right now</button></div></div>`;
+    $("goBtn").onclick = () => { T.respond(me); $("goBtn").textContent = "Lina can see you’re coming"; $("goBtn").disabled = true; };
     $("noBtn").onclick = () => b.innerHTML = "";
   } else if(name === "alarm"){
-    b.innerHTML = `<div class="banner alarm" role="alert"><b>Larm från Lina</b><span>Larmcentral och 112 har fått hennes position. Du är ${dist} m bort.</span></div>`;
+    b.innerHTML = `<div class="banner alarm" role="alert"><b>Alarm from Lina</b><span>The control room and 112 have her location. You are ${dist} m away.</span></div>`;
   } else b.innerHTML = "";
 }
 
@@ -797,9 +797,9 @@ async function send(){
     await T.submitReport(r);
     addMine({text, audioUrl, m, dur});
     $("msg").value = ""; recBlob = null; autosize();
-    if(m === "write" || m === "speak"){ sent[m] = true; addSys(`Skickad på ${fmtS(dur)} s. Vänta på nästa steg.`); setMode("log"); }
-    else if(m === "report"){ addSys("Larmcentralen har fått din rapport."); setMode("log"); }
-  }catch(_){ $("info").textContent = "Det gick inte att skicka. Kontrollera nätet och tryck på skicka igen."; }
+    if(m === "write" || m === "speak"){ sent[m] = true; addSys(`Sent in ${fmtS(dur)} s. Wait for the next step.`); setMode("log"); }
+    else if(m === "report"){ addSys("The control room has received your report."); setMode("log"); }
+  }catch(_){ $("info").textContent = "Your report could not be sent. Check your connection and tap send again."; }
   updateSend();
 }
 
@@ -811,9 +811,9 @@ function pickMime(){
 }
 async function toggleRecording(){
   if(recorder && recorder.state === "recording"){ recorder.stop(); return; }
-  if(!navigator.mediaDevices || !window.MediaRecorder || !T.supportsAudio){ $("info").textContent = "Mobilen kan inte spela in här. Tryck i textfältet och använd tangentbordets mikrofon."; return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder || !T.supportsAudio){ $("info").textContent = "This phone can’t record here. Tap the text field and use the keyboard’s microphone."; return; }
   try{ recStream = await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(_){ $("info").textContent = "Mikrofonen är blockerad. Tillåt den i webbläsarens inställningar."; return; }
+  catch(_){ $("info").textContent = "The microphone is blocked. Allow it in your browser settings."; return; }
   const mime = pickMime();
   recorder = new MediaRecorder(recStream, mime ? {mimeType:mime, audioBitsPerSecond:32000} : {audioBitsPerSecond:32000});
   chunks = [];
@@ -822,27 +822,27 @@ async function toggleRecording(){
     recStream.getTracks().forEach(t => t.stop());
     recBlob = new Blob(chunks, {type: recorder.mimeType || mime || "audio/webm"}); recBlob._secs = (Date.now() - recStart) / 1000;
     $("composer").classList.remove("listening");
-    $("info").textContent = `Inspelning klar (${Math.round(recBlob._secs)} s). Tryck på skicka.`; updateSend();
+    $("info").textContent = `Recording done (${Math.round(recBlob._secs)} s). Tap send.`; updateSend();
   };
   recorder.start(); recStart = Date.now(); recBlob = null;
-  $("composer").classList.add("listening"); $("draftWords").textContent = "Spelar in …";
+  $("composer").classList.add("listening"); $("draftWords").textContent = "Recording …";
   setTimeout(() => { if(recorder && recorder.state === "recording") recorder.stop(); }, 60000);
 }
 function autosize(){ const t = $("msg"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 132) + "px"; }
 
 function initPhone(){
-  $("whoName").textContent = "Väktare " + me;
+  $("whoName").textContent = "Guard " + me;
   $("joinBtn").onclick = () => {
     try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(_){}
     $("onboard").classList.add("hidden"); $("app").classList.remove("hidden");
-    addSys(`Passet startade ${clock()}. Du är inloggad som väktare ${me}.`);
-    addCard(`<h3>Logga allt – även det lilla</h3><p>Tryck på mikrofonen och säg vad du gör just nu, till exempel att du hjälpte någon hitta rätt. Det tar fem sekunder.</p>`, "--vis");
+    addSys(`Your shift started at ${clock()}. You are logged in as guard ${me}.`);
+    addCard(`<h3>Log everything – even the small things</h3><p>Tap the microphone and say what you’re doing right now, for example that you helped someone find their way. It takes five seconds.</p>`, "--vis");
     liveStatus($("livePill"));
     T.join(me);
     T.on("state", setState);
   };
   dict = createDictation({ box: $("msg"),
-    onState: on => { $("composer").classList.toggle("listening", on); $("micBtn").setAttribute("aria-label", on ? "Sluta lyssna" : "Tala"); if(!on) updateSend(); },
+    onState: on => { $("composer").classList.toggle("listening", on); $("micBtn").setAttribute("aria-label", on ? "Stop listening" : "Speak"); if(!on) updateSend(); },
     onInfo: t => $("info").textContent = t });
   // visa texten i utkastet medan man pratar
   const mirror = () => { $("draftWords").textContent = $("msg").value; };
@@ -860,7 +860,7 @@ function initPhone(){
   $("sheetBg").onclick = e => { if(e.target === $("sheetBg")) $("sheetBg").classList.add("hidden"); };
   document.querySelectorAll("[data-local]").forEach(b => b.onclick = () => {
     $("sheetBg").classList.add("hidden");
-    addSys(b.dataset.local === "amber" ? "Demo: dina närmaste kollegor ser nu var du är." : "Demo: larmcentral och 112 skulle nu få din position.");
+    addSys(b.dataset.local === "amber" ? "Demo: your nearest colleagues can now see where you are." : "Demo: the control room and 112 would now get your location.");
   });
   setMode("log");
 }
@@ -892,16 +892,16 @@ function drawResults(){
     for(const [m, key] of [["write","Write"],["speak","Speak"]]){
       const a = AGG[m];
       countTo($("rt" + key), a.n ? a.sum / a.n : null);
-      const extra = a.wn ? `, ${Math.round(a.words / a.wn)} ord i snitt` : "";
-      $("rs" + key).textContent = a.n ? `i snitt till skickad rapport – ${a.n} st${extra}` : "inga rapporter än";
+      const extra = a.wn ? `, ${Math.round(a.words / a.wn)} words on average` : "";
+      $("rs" + key).textContent = a.n ? `on average to send a report – ${a.n} ${a.n === 1 ? "report" : "reports"}${extra}` : "no reports yet";
       const pct = tot ? Math.round(c[m] / tot * 100) : 0;
-      $("vb" + key).style.width = pct + "%"; $("vp" + key).textContent = tot ? `${c[m]} (${pct} %)` : "0";
-      $("rq" + key).textContent = a.last ? `”${a.last.length > 140 ? a.last.slice(0, 140) + " …" : a.last}”` : "";
+      $("vb" + key).style.width = pct + "%"; $("vp" + key).textContent = tot ? `${c[m]} (${pct}%)` : "0";
+      $("rq" + key).textContent = a.last ? `“${a.last.length > 140 ? a.last.slice(0, 140) + " …" : a.last}”` : "";
     }
     $("rcWrite").classList.toggle("win", tot > 0 && c.write > c.speak);
     $("rcSpeak").classList.toggle("win", tot > 0 && c.speak > c.write);
     const n = AGG.write.n + AGG.speak.n;
-    $("rFoot").textContent = n || tot ? `${n} rapporter och ${tot} röster hittills` : "Väntar på rapporter …";
+    $("rFoot").textContent = n || tot ? `${n} ${n === 1 ? "report" : "reports"} and ${tot} ${tot === 1 ? "vote" : "votes"} so far` : "Waiting for reports …";
   }, 120);
 }
 
@@ -920,12 +920,12 @@ function queueTranscription(dataUrl, box){
   asrChain = asrChain.then(async () => {
     const btn = box.querySelector("button");
     try{
-      if(!window.ASR) throw new Error("Taligenkänningen kunde inte laddas i den här webbläsaren.");
-      if(btn) btn.textContent = window.ASR.ready() ? "Transkriberar …" : "Laddar modellen först …";
+      if(!window.ASR) throw new Error("Speech recognition could not load in this browser.");
+      if(btn) btn.textContent = window.ASR.ready() ? "Transcribing …" : "Loading the model first …";
       const text = cleanTranscript(await window.ASR.transcribe(dataUrl));
-      box.innerHTML = `<small>Transkriberat av AI – lyssna för att kontrollera</small><div class="words"></div>`;
-      typeWords(box.querySelector(".words"), text || "(inget tal uppfattades)");
-    }catch(err){ box.innerHTML = `<small>Transkriberingen misslyckades</small>${esc(err.message || err)}`; }
+      box.innerHTML = `<small>Transcribed by AI – listen to check it</small><div class="words"></div>`;
+      typeWords(box.querySelector(".words"), text || "(no speech detected)");
+    }catch(err){ box.innerHTML = `<small>Transcription failed</small>${esc(err.message || err)}`; }
   });
 }
 function applyFilter(){
@@ -933,22 +933,22 @@ function applyFilter(){
 }
 function addEntry(r){
   const list = $("reports"); $("emptyFeed")?.remove();
-  feedN++; $("feedCount").textContent = `${feedN} ${feedN === 1 ? "post" : "poster"} i loggen`;
+  feedN++; $("feedCount").textContent = `${feedN} ${feedN === 1 ? "entry" : "entries"} in the log`;
   const m = r.mode || "log";
-  const label = {speak:`<span class="chip tal">Tal</span>`, write:`<span class="chip skrift">Skrift</span>`, report:`<span class="chip">Rapport</span>`, log:`<span class="chip">Logg</span>`}[m] || `<span class="chip">Logg</span>`;
+  const label = {speak:`<span class="chip tal">Spoken</span>`, write:`<span class="chip skrift">Written</span>`, report:`<span class="chip">Report</span>`, log:`<span class="chip">Log</span>`}[m] || `<span class="chip">Log</span>`;
   const el = document.createElement("article"); el.className = "entry fresh"; el.dataset.m = m;
   const time = r.ts ? clock(new Date(r.ts)) : clock();
   el.innerHTML = `<div class="av" style="background:${colorFor(r.id)}">${esc(String(r.id || "?").slice(1,3))}</div>
-    <div><div class="head"><b>Väktare ${esc(r.id)}</b>${label}${r.dur != null ? `<span class="chip">${esc(fmtS(r.dur))} s</span>` : ""}${r.scenario ? `<span class="chip">${esc(r.scenario)}</span>` : ""}<time>${time}</time></div>
+    <div><div class="head"><b>Guard ${esc(r.id)}</b>${label}${r.dur != null ? `<span class="chip">${esc(fmtS(r.dur))} s</span>` : ""}${r.scenario ? `<span class="chip">${esc(r.scenario)}</span>` : ""}<time>${time}</time></div>
     ${r.text ? `<div class="words"></div>` : ""}${r.audio ? `<audio controls preload="none" src="${esc(r.audio)}"></audio>` : ""}</div>`;
   list.prepend(el);
   if(r.text) typeWords(el.querySelector(".words"), r.text);
   setTimeout(() => el.classList.remove("fresh"), 4000);
   if(r.audio && !r.text){
     const box = document.createElement("div"); box.className = "ai";
-    const b = document.createElement("button"); b.textContent = "Transkribera inspelningen"; box.appendChild(b);
+    const b = document.createElement("button"); b.textContent = "Transcribe the recording"; box.appendChild(b);
     el.children[1].appendChild(box);
-    const run = () => { b.disabled = true; b.textContent = "I kö …"; queueTranscription(r.audio, box); };
+    const run = () => { b.disabled = true; b.textContent = "Queued …"; queueTranscription(r.audio, box); };
     b.onclick = run;
     if($("asrAuto").checked && window.ASR && window.ASR.ready()) run();
   }
@@ -958,14 +958,14 @@ function initStage(){
   const joinUrl = location.href.split("?")[0];
   $("joinUrl").textContent = joinUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
   if(window.QRCode) new QRCode($("qr"), {text:joinUrl, width:560, height:560, colorDark:"#0F1828", colorLight:"#F3F5F9", correctLevel:QRCode.CorrectLevel.M});
-  else $("qr").textContent = "QR-koden kunde inte laddas. Visa adressen nedan.";
+  else $("qr").textContent = "The QR code could not load. Show the address below instead.";
   liveStatus($("stageStatus"));
   T.on("joined", n => $("joined").textContent = n);
   T.on("responders", n => $("responders").textContent = n);
   T.on("reports", r => {
     aggReport(r);
     $("exWrite").textContent = AGG.write.n; $("exSpeak").textContent = AGG.speak.n;
-    if(r === null){ $("reports").innerHTML = `<div class="empty" id="emptyFeed"><b>Inget loggat än</b>Be publiken scanna koden och säga något i mobilen – det hamnar här.</div>`; feedN = 0; $("feedCount").textContent = "Allt som rapporteras dyker upp här direkt."; return; }
+    if(r === null){ $("reports").innerHTML = `<div class="empty" id="emptyFeed"><b>Nothing logged yet</b>Ask the audience to scan the code and say something into their phone – it will appear here.</div>`; feedN = 0; $("feedCount").textContent = "Everything reported shows up here instantly."; return; }
     addEntry(r);
   });
   T.on("votes", v => { AGG.votes = v || {}; const c = voteCounts(); $("exVotes").textContent = c.write + c.speak; });
@@ -981,7 +981,7 @@ function initStage(){
     filter = b.dataset.f; document.querySelectorAll(".tabs [data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); applyFilter();
   });
   $("partyFile").onchange = e => { const f = e.target.files[0]; if(!f) return;
-    $("stageAudio").src = URL.createObjectURL(f); $("partyFileInfo").textContent = `${f.name} spelas när du trycker på Party time.`; };
+    $("stageAudio").src = URL.createObjectURL(f); $("partyFileInfo").textContent = `${f.name} will play when you press Party time.`; };
   $("clearReports").onclick = () => T.clearReports();
 }
 
@@ -993,7 +993,7 @@ if(isResults){
   $("phone").classList.add("hidden"); $("results").classList.remove("hidden");
   T.on("reports", r => { aggReport(r); drawResults(); });
   T.on("votes", v => { AGG.votes = v || {}; drawResults(); });
-  T.status(ok => $("rEyebrow").textContent = ok ? "Er rapportering, live" : "Ansluter …");
+  T.status(ok => $("rEyebrow").textContent = ok ? "Your reports, live" : "Connecting …");
   drawResults();
 } else if(isStage){
   $("phone").classList.add("hidden"); $("stage").classList.remove("hidden");
@@ -1039,7 +1039,7 @@ if(new URLSearchParams(location.search).get("roll") === "scen"){
           self.postMessage({ type:"ready", device, model });
         }
         if(type === "transcribe"){
-          const out = await asr(data.pcm, { language:"swedish", task:"transcribe", chunk_length_s:30 });
+          const out = await asr(data.pcm, { language:"english", task:"transcribe", chunk_length_s:30 });
           self.postMessage({ type:"result", id, text:(out.text||"").trim() });
         }
       }catch(e){ self.postMessage({ type:"error", id, message:String(e && e.message || e) }); }
@@ -1048,17 +1048,17 @@ if(new URLSearchParams(location.search).get("roll") === "scen"){
   let ready = false, nextId = 1;
   const pending = new Map();
   worker.onmessage = ({ data }) => {
-    if(data.type === "progress") status(`Laddar ner modellen … ${data.pct} % (${data.mb} MB, sparas i webbläsaren till nästa gång)`);
+    if(data.type === "progress") status(`Downloading the model … ${data.pct}% (${data.mb} MB, saved in the browser for next time)`);
     if(data.type === "ready"){ ready = true;
-      status(`Taligenkänning redo (${data.model.split("/")[1]}, ${data.device === "webgpu" ? "grafikkort" : "processor"}). Körs lokalt i bakgrunden.`);
-      $("asrLoad").textContent = "Modellen är laddad ✓"; }
+      status(`Speech recognition ready (${data.model.split("/")[1]}, ${data.device === "webgpu" ? "graphics card" : "processor"}). Runs locally in the background.`);
+      $("asrLoad").textContent = "Model loaded ✓"; }
     if(data.type === "result" && pending.has(data.id)){ pending.get(data.id).res(data.text); pending.delete(data.id); }
     if(data.type === "error"){
       if(pending.has(data.id)){ pending.get(data.id).rej(new Error(data.message)); pending.delete(data.id); }
-      else status("Kunde inte ladda modellen: " + data.message);
+      else status("Could not load the model: " + data.message);
     }
   };
-  worker.onerror = e => status("Bakgrundstråden kraschade: " + (e.message || "okänt fel"));
+  worker.onerror = e => status("The background worker crashed: " + (e.message || "unknown error"));
 
   async function toPcm16k(dataUrl){
     const buf = await (await fetch(dataUrl)).arrayBuffer();
@@ -1078,12 +1078,12 @@ if(new URLSearchParams(location.search).get("roll") === "scen"){
       return new Promise((res, rej) => {
         pending.set(id, { res, rej });
         worker.postMessage({ id, type:"transcribe", model:$("asrModel").value, pcm }, [pcm.buffer]);
-        setTimeout(() => { if(pending.has(id)){ pending.delete(id); rej(new Error("Tog för lång tid (över 2 min). Prova base-modellen.")); } }, 120000);
+        setTimeout(() => { if(pending.has(id)){ pending.delete(id); rej(new Error("This took too long (over 2 minutes). Try the base model.")); } }, 120000);
       });
     }
   };
-  $("asrLoad").onclick = () => { status("Hämtar biblioteket …"); worker.postMessage({ type:"load", model:$("asrModel").value }); };
-  $("asrModel").onchange = () => { ready = false; $("asrLoad").textContent = "Ladda taligenkänning"; };
+  $("asrLoad").onclick = () => { status("Fetching the library …"); worker.postMessage({ type:"load", model:$("asrModel").value }); };
+  $("asrModel").onchange = () => { ready = false; $("asrLoad").textContent = "Load speech recognition"; };
 }
 </script>
 </body>
