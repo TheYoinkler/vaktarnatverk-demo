@@ -105,15 +105,16 @@ function babble(text, voice = 'lina', mood = 'normal') {
   if (!audio() || muted) return;
   const v = VOICES[voice] || VOICES.lina; const t0 = AC.currentTime + .02;
   const letters = text.replace(/[^A-Za-zÅÄÖåäö0-9]/g, '');
-  const n = Math.min(36, Math.max(2, Math.ceil(letters.length / 2)));
+  let n = Math.min(36, Math.max(2, Math.ceil(letters.length / 2)));
+  if (mood === 'fury') n = 24;
   const loud = /[A-Z]{3}/.test(text) || mood === 'fury' || mood === 'yell';
   const fury = mood === 'fury';
-  const step = v.step * (mood === 'sad' ? 1.35 : mood === 'fury' ? .62 : loud ? .8 : 1);
+  const step = v.step * (mood === 'sad' ? 1.35 : mood === 'fury' ? .95 : loud ? .8 : 1);
   for (let i = 0; i < n; i++) {
     const t = t0 + i * step;
     let semi = SCALE[(Math.random() * SCALE.length) | 0] - 4;
     if (mood === 'sad') semi -= 3 + i * .25;
-    if (fury) semi += 2 + (i % 2 ? 4 : 0) + Math.random() * 2;
+    if (fury) semi += 2 + (i % 2 ? 4 : 0) + Math.random() * 2 + i * .12;
     if (i === n - 1 && /\?\s*$/.test(text)) semi += 7;
     const f = v.base * Math.pow(2, semi / 12);
     const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
@@ -122,7 +123,17 @@ function babble(text, voice = 'lina', mood = 'normal') {
     o.frequency.exponentialRampToValueAtTime(f * (v.slur ? .7 : .86), t + step * .9);
     fl.type = 'lowpass'; fl.frequency.value = loud ? 4200 : 2600; fl.Q.value = 3;
     o.connect(fl); fl.connect(g); g.connect(master);
-    env(g, t, .004, v.vol * (fury ? 1.05 : loud ? 1.6 : 1), step * (fury ? .6 : .85)); o.start(t); o.stop(t + step + .05);
+    env(g, t, .004, v.vol * (fury ? 1.05 : loud ? 1.6 : 1), step * (fury ? .75 : .85)); o.start(t); o.stop(t + step + .05);
+  }
+  if (fury) {   // a long angry 'aaargh' to finish the scream
+    const t = t0 + n * step, d = .9, f = v.base * Math.pow(2, 9 / 12);
+    const o = AC.createOscillator(), lfo = AC.createOscillator(), lg = AC.createGain(), fl = AC.createBiquadFilter(), g = AC.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.15, t + .25); o.frequency.exponentialRampToValueAtTime(f * .7, t + d);
+    lfo.frequency.value = 11; lg.gain.value = f * .05; lfo.connect(lg); lg.connect(o.frequency);
+    fl.type = 'lowpass'; fl.frequency.value = 2800; fl.Q.value = 4; o.connect(fl); fl.connect(g); g.connect(master);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v.vol * .9, t + .04); g.gain.setValueAtTime(v.vol * .9, t + d * .6); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
+    return n * step + d;
   }
   return n * step;
 }
@@ -455,22 +466,25 @@ const STOPS = {
 
 /* ---------- choreography helpers ---------- */
 function holeScale(id) { const h = zeroHole(document.getElementById(id)); return Math.max(.5, Math.min(1.7, h.h / PPU / 1.15, h.w / PPU / 1.05)); }
-function zeroSpot(id) { const g = glyph(document.getElementById(id), '0'); return g.right + 190; }
+function zeroSpot(id) { const sec_ = document.getElementById(id).closest('section'); let r = 0; sec_.querySelectorAll('.zq, .zlabel, .zmore, .zlog').forEach(e => { const b = box(e); r = Math.max(r, b.x + b.w); }); return Math.min(1660, Math.max(r + 140, 600)); }
 function tween(dur, fn) { const t0 = performance.now(); return new Promise(r => { const f = () => { const u = Math.min(1, (performance.now() - t0) / (dur * 1000)); fn(u); u < 1 ? requestAnimationFrame(f) : r(); }; f(); }); }
 async function intoZero(id, tk) {
   const el = document.getElementById(id), h = zeroHole(el), s = holeScale(id);
   lina.root.scale.setScalar(S); ground = fy(FLOOR);
+  const k = sections.indexOf(el.closest('section')); if (k >= 0) playSlide(k);   // show the 0 and text right away
+  const t0 = performance.now();
   await lina.walkTo(wx(zeroSpot(id)), 13); if (!alive(tk)) return;
   // stop, turn to the big zero and look up at it
   lina.faceTo(wx(h.cx)); lina.setFace('surprised'); lina.look = { x: -.5, y: 0 };
   await wait(.9); if (!alive(tk)) return;
-  lina.setFace('happy'); await wait(1.1); if (!alive(tk)) return;
+  lina.setFace('happy');
+  await wait(Math.max(.6, 3.2 - (performance.now() - t0) / 1000)); if (!alive(tk)) return;   // text settles ~1.5 s before the jump
   lina.setFace('joy'); lina.pose = 'cheer'; sfx('hop');
   const p0 = lina.root.position.clone(), x1 = wx(h.cx, h.bottom), y1 = P(h.cx, h.bottom).y - .39 * s + .02;
-  await tween(.75, u => {
+  await tween(1.05, u => {
     const e = ease(u);
     lina.root.position.x = p0.x + (x1 - p0.x) * e;
-    lina.root.position.y = p0.y + (y1 - p0.y) * e + Math.sin(u * Math.PI) * 1.6;
+    lina.root.position.y = p0.y + (y1 - p0.y) * e + Math.sin(u * Math.PI) * 2.6;
     lina.root.scale.setScalar(S + (s - S) * e);
   }); if (!alive(tk)) return;
   ground = y1; lina.pose = 'sit'; lina.face(0); lina.look = { x: .05, y: 0 }; lina.setFace('content'); sfx('thud');
