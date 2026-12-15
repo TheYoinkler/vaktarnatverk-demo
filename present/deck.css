@@ -1,0 +1,149 @@
+body { font-family: 'Inter', Arial, sans-serif; color: #EEF1F6; }
+
+section { padding: 128px; background: #0B0F17; display: flex; flex-direction: column; box-sizing: border-box; }
+section.night { background: #111A2B; }
+section.amberbg { background: #FFB020; color: #17120A; }
+section.full { padding: 0; background: #0B0F17; }
+section.foot { padding: 128px 128px 160px; }
+
+/* Typskala: 168 / 104 / 72 / 36 / 26 */
+.eyebrow { font-size: 26px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: #FFB020; line-height: 1.3; }
+.amberbg .eyebrow { color: #3B2A06; }
+.hero { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 168px; font-weight: 700; line-height: 1.0; letter-spacing: -5px; color: #EEF1F6; }
+.display { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 104px; font-weight: 700; line-height: 1.04; letter-spacing: -3px; color: #EEF1F6; }
+.title { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 700; line-height: 1.08; letter-spacing: -2px; color: #EEF1F6; }
+.lead { font-size: 36px; line-height: 1.35; color: #B9C2D3; }
+.label { font-size: 26px; line-height: 1.35; color: #8A95AA; }
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; line-height: 1.3; color: #8A95AA; }
+.amberbg .source { color: #3B2A06; }
+.c-amber { color: #FFB020; } .c-green { color: #3DDC97; } .c-violet { color: #B47CFF; } .c-red { color: #FF6B6F; } .c-blue { color: #5AAEFF; }
+
+/* Rörelse: slutläget är grundregeln, starten ligger i from */
+@keyframes rise { from { opacity: 0; transform: translateY(48px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.86); } }
+@keyframes zoomin { from { opacity: 0; transform: scale(1.08); } }
+@keyframes slideleft { from { opacity: 0; transform: translateX(80px); } }
+@keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0.45); } 100% { box-shadow: 0 0 0 56px rgba(255, 176, 32, 0); } }
+@keyframes fill { from { transform: scaleX(0); } }
+.a-rise { animation: rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+.a-fade { animation: fade 1100ms ease both; animation-delay: calc(var(--i, 0) * 140ms); }
+.a-pop { animation: pop 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+.a-zoom { animation: zoomin 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+.a-slide { animation: slideleft 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+
+/* Uppräkning */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0 }
+@keyframes count { from { --n: 0 } }
+.n { animation: count 1.4s ease-out both }
+
+/* Omslag och slut */
+.netbg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.coverbox { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; gap: 20px; }
+
+/* Gå med */
+.joinrow { display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex: 1; }
+.joincol { display: flex; flex-direction: column; gap: 40px; width: 900px; }
+.steps { display: flex; flex-direction: column; gap: 28px; }
+.step { display: flex; flex-direction: row; align-items: center; gap: 28px; }
+.stepnum { width: 64px; height: 64px; border-radius: 50%; background: #FFB020; color: #17120A; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 34px; font-weight: 700; text-align: center; line-height: 64px; }
+.steptext { font-size: 36px; line-height: 1.3; color: #EEF1F6; }
+.qrcol { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.qrcard { background: #F4F6FA; border-radius: 40px; padding: 56px; animation: pop 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both, glow 2.4s ease-out 1.2s infinite; }
+.url { font-size: 28px; color: #B9C2D3; letter-spacing: 0.5px; }
+
+/* 13× */
+.bigrow { display: flex; flex-direction: row; align-items: flex-end; gap: 8px; }
+.bignum { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 360px; font-weight: 700; line-height: 0.9; letter-spacing: -14px; color: #17120A; }
+.bigx { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 240px; font-weight: 700; line-height: 0.95; color: #17120A; }
+.amberlead { font-size: 44px; line-height: 1.25; color: #2A1E04; width: 1300px; font-weight: 600; }
+
+/* Delade layouter */
+.split { display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex: 1; gap: 80px; }
+.textcol { display: flex; flex-direction: column; gap: 32px; width: 820px; }
+.head { display: flex; flex-direction: column; gap: 20px; }
+.body { display: flex; flex-direction: column; flex: 1; justify-content: center; }
+
+/* Osynligt arbete */
+.rows { display: flex; flex-direction: column; gap: 56px; }
+.rowlabel { font-size: 26px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #8A95AA; margin-bottom: 20px; }
+.chips { display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap; }
+.chip { display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 22px 30px; border-radius: 20px; background: #1A2438; border: 2px solid #2C3A55; }
+.chiptext { font-size: 32px; color: #EEF1F6; white-space: nowrap; }
+.chip.ghost { background: #111A2B; border: 2px dashed #3A4762; opacity: 0.42; animation: fade 2200ms ease both; animation-delay: calc(900ms + var(--i, 0) * 260ms); }
+.chip .ico { width: 40px; height: 40px; color: #3DDC97; }
+
+/* Process */
+.diagram { position: relative; width: 1664px; height: 600px; }
+.diagram svg { position: absolute; left: 0; top: 0; }
+.plabel { position: absolute; left: 0; width: 360px; font-size: 36px; font-weight: 600; color: #EEF1F6; }
+.pstatement { position: absolute; left: 1210px; top: 200px; width: 454px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 48px; font-weight: 700; line-height: 1.15; color: #EEF1F6; }
+
+/* Före under efter */
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.phase { display: flex; flex-direction: column; gap: 24px; padding: 44px; border-radius: 28px; background: #18223A; border: 2px solid #26324D; }
+.phaseword { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.phasetext { font-size: 34px; line-height: 1.35; color: #D3DAE6; }
+
+/* Lösningen */
+.points { display: flex; flex-direction: column; gap: 26px; }
+.point { display: flex; flex-direction: row; align-items: center; gap: 22px; }
+.dot { width: 22px; height: 22px; border-radius: 50%; }
+.pointtext { font-size: 36px; color: #EEF1F6; line-height: 1.3; }
+.shot { width: 860px; height: 484px; object-fit: cover; border-radius: 28px; border: 2px solid #2C3A55; }
+
+/* Klockan */
+.watches { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; flex: 1; align-items: center; }
+.wcol { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.gesture { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 60px; font-weight: 700; letter-spacing: -1px; line-height: 1; }
+.gestlabel { font-size: 36px; color: #B9C2D3; }
+
+/* Video */
+.videofull { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+
+/* Övning */
+.turnrow { display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex: 1; }
+.roundrow { display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex: 1; gap: 80px; }
+.timer { width: 760px; height: 14px; border-radius: 14px; background: #24304A; overflow: hidden; }
+.timerfill { width: 760px; height: 14px; border-radius: 14px; transform-origin: left center; animation: fill 90s linear both; }
+.visual { display: flex; flex-direction: column; align-items: center; gap: 36px; }
+
+/* Resultat */
+.votecards { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.votecard { display: flex; flex-direction: column; gap: 12px; padding: 56px; border-radius: 36px; background: #141D30; border: 2px solid #26324D; }
+.votemode { font-size: 30px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; }
+.voteq { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 200px; font-weight: 700; line-height: 1; color: #EEF1F6; }
+.livelink { font-size: 30px; font-weight: 600; color: #17120A; background: #FFB020; padding: 20px 36px; border-radius: 999px; }
+
+/* Nyhet: jämförelse */
+.cmp { display: flex; flex-direction: column; }
+.cmprow { display: grid; grid-template-columns: 860px 1fr 1fr; align-items: center; padding: 22px 0; border-bottom: 2px solid #26324D; }
+.cmphead { font-size: 26px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #8A95AA; }
+.cmpfeat { font-size: 36px; color: #EEF1F6; }
+.yes { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.yesico { width: 40px; height: 40px; color: #3DDC97; }
+.yestext { font-size: 32px; font-weight: 600; color: #3DDC97; }
+.notext { font-size: 32px; color: #6E7990; }
+.ours { color: #FFB020; }
+
+/* Integritet */
+.privrow { display: flex; flex-direction: row; gap: 80px; flex: 1; align-items: center; }
+.statcol { display: flex; flex-direction: column; gap: 16px; width: 520px; }
+.statnum { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 200px; font-weight: 700; line-height: 1; letter-spacing: -6px; color: #FF6B6F; }
+.cards { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+.card { display: flex; flex-direction: row; align-items: center; gap: 32px; padding: 34px 44px; border-radius: 28px; background: #141D30; border: 2px solid #26324D; }
+.cardico { width: 56px; height: 56px; color: #FFB020; }
+.cardtext { font-size: 36px; line-height: 1.3; color: #EEF1F6; }
+
+/* Värde */
+.who { display: flex; flex-direction: column; gap: 22px; padding: 48px; border-radius: 28px; background: #18223A; border-top: 8px solid #3DDC97; }
+.whoname { font-size: 30px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; }
+.whotext { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 48px; font-weight: 700; line-height: 1.12; letter-spacing: -1px; color: #EEF1F6; }
+.whonote { font-size: 26px; line-height: 1.35; color: #9AA5BA; }
+
+/* Nästa steg */
+.track { position: relative; width: 1664px; height: 420px; }
+.track svg { position: absolute; left: 0; top: 0; }
+.ms { position: absolute; top: 150px; width: 470px; display: flex; flex-direction: column; gap: 14px; }
+.msnum { font-size: 26px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: #FFB020; }
+.mstext { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 48px; font-weight: 700; line-height: 1.12; letter-spacing: -1px; color: #EEF1F6; }

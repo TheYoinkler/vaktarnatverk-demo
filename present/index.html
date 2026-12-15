@@ -3,135 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guard Network – the route</title>
-<meta name="description" content="A 3D presentation where a guard walks her patrol route through the slides.">
+<title>Guard Network – presentation</title>
+<meta name="description" content="The Guard Network slides with a 3D guard who walks her patrol route through the presentation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
 <style>
-:root{--night:#0B0F17;--ink:#F3F1EA;--muted:#A9B3C9;--amber:#FFB020;--mint:#3DDC97;--vis:#DDF02E}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--night);color:var(--ink);overflow:hidden;font:400 1.35vw/1.45 Inter,system-ui,sans-serif}
-canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* ---------- stations (slide text) ---------- */
-.st{position:fixed;inset:0;pointer-events:none}
-.st > *{opacity:0;transform:translateY(1.6vh);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
-.st.on > *{opacity:1;transform:none}
-.st.on > *:nth-child(2){transition-delay:.12s}.st.on > *:nth-child(3){transition-delay:.24s}
-.st.on > *:nth-child(4){transition-delay:.36s}.st.on > *:nth-child(5){transition-delay:.48s}
-.col{position:absolute;left:6vw;top:13vh;width:40vw}
-.eyebrow{font:600 1.05vw/1.2 Inter,sans-serif;letter-spacing:.02em;color:var(--muted);margin:0 0 1.4vh}
-h1,h2{font-family:"Space Grotesk",sans-serif;font-weight:700;margin:0;line-height:1.02;letter-spacing:-.02em}
-h1{font-size:6.4vw}
-h2{font-size:4.3vw}
-.lead{font-size:1.75vw;line-height:1.35;margin:2.4vh 0 0;color:#E4E2DA;max-width:34vw}
-.src{position:absolute;left:6vw;bottom:10vh;font-size:.85vw;color:var(--muted);max-width:50vw}
-.amber{color:var(--amber)}
-
-/* cover */
-#s-cover .col{top:auto;bottom:22vh}
-#s-cover h1{text-shadow:0 .4vw 3vw rgba(0,0,0,.45)}
-.hint{position:absolute;right:4vw;bottom:10vh;font-size:.9vw;color:var(--muted);display:flex;gap:.6vw;align-items:center}
-.key{display:inline-block;border:1px solid #4a5370;border-radius:.4vw;padding:.15vw .55vw;font:600 .85vw Inter;color:var(--ink)}
-
-/* join */
-.steps{display:grid;gap:1.6vh;margin-top:4vh}
-.step{display:flex;gap:1.2vw;align-items:center;font-size:1.6vw}
-.num{flex:none;width:2.6vw;height:2.6vw;border-radius:50%;background:var(--vis);color:#141a0a;display:grid;place-items:center;font:700 1.25vw "Space Grotesk"}
-.url{margin-top:3.4vh;font:600 1.1vw Inter;color:var(--muted)}
-.count{position:absolute;left:6vw;bottom:12vh;display:flex;align-items:baseline;gap:1vw}
-.count b{font:700 5vw/1 "Space Grotesk";color:var(--amber)}
-.count span{font-size:1.4vw;color:#E4E2DA}
-
-/* risk */
-#s-risk h2{font-size:12vw;line-height:.9;color:var(--amber)}
-
-/* 3D-anchored labels */
-.tag{position:fixed;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:none;
-  font:600 1vw Inter;padding:.45vw .8vw;border-radius:2vw;background:rgba(11,15,23,.78);color:var(--ink);opacity:0;transition:opacity .4s}
-.tag.on{opacity:1}
-.tag i{font-style:normal;color:var(--amber)}
-
-/* network chip */
-#chip{position:fixed;top:3vh;right:3vw;display:flex;align-items:center;gap:.6vw;padding:.55vw 1vw;border-radius:3vw;
-  background:rgba(11,15,23,.7);font:600 1vw Inter;opacity:0;transition:opacity .5s}
-#chip.on{opacity:1}
-#chip::before{content:"";width:.7vw;height:.7vw;border-radius:50%;background:var(--amber);box-shadow:0 0 .8vw var(--amber)}
-
+html,body{margin:0;height:100%;background:#05070c;overflow:hidden}
+#view{position:fixed;inset:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform-origin:50% 50%;background:#0B0F17}
+#strip{position:absolute;left:0;top:0;height:1080px;will-change:transform}
+#strip > section{position:absolute;top:0;width:1920px;height:1080px;overflow:hidden}
+#strip section :is(p,h1,h2,h3,ul,ol,figure){margin:0}
+.hold, .hold *{animation-play-state:paused!important}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
 /* route bar */
-#route{position:fixed;left:0;right:0;bottom:0;height:8vh;pointer-events:none}
-#route svg{width:100%;height:100%;overflow:visible}
-#walker{position:fixed;bottom:3.1vh;left:0;width:2.2vw;height:3.4vw;transform:translateX(-50%);pointer-events:none}
+#route{position:absolute;left:0;right:0;bottom:-6px;height:44px;pointer-events:none}
+#route svg{width:1920px;height:44px;overflow:visible;display:block}
+#walker{position:absolute;bottom:8px;left:0;width:26px;height:40px;transform:translateX(-50%);pointer-events:none}
 #walker .lg{transform-origin:50% 0;transform-box:fill-box}
-#walker.go .l1{animation:step .36s ease-in-out infinite alternate}
-#walker.go .l2{animation:step .36s ease-in-out infinite alternate-reverse}
-@keyframes step{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
-#toast{position:fixed;left:50%;top:4vh;transform:translateX(-50%);font:600 1vw Inter;padding:.6vw 1.2vw;border-radius:3vw;background:rgba(11,15,23,.85);opacity:0;transition:opacity .4s}
+#walker.go .l1{animation:wstep .36s ease-in-out infinite alternate}
+#walker.go .l2{animation:wstep .36s ease-in-out infinite alternate-reverse}
+@keyframes wstep{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
+/* live count on the join slide */
+#live{position:absolute;right:96px;top:72px;display:flex;align-items:center;gap:14px;padding:14px 26px;border-radius:40px;
+  background:rgba(11,15,23,.72);font:600 26px Inter,sans-serif;color:#F3F1EA;opacity:0;transition:opacity .5s}
+#live.on{opacity:1}
+#live b{font:700 34px "Space Grotesk";color:#FFB020}
+#live::before{content:"";width:14px;height:14px;border-radius:50%;background:#FFB020;box-shadow:0 0 16px #FFB020}
+#toast{position:absolute;left:50%;top:40px;transform:translateX(-50%);font:600 24px Inter;padding:14px 26px;border-radius:40px;background:rgba(11,15,23,.88);color:#F3F1EA;opacity:0;transition:opacity .4s}
 #toast.on{opacity:1}
-#scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,12,30,.62) 0%,rgba(11,12,30,.38) 38%,rgba(11,12,30,0) 58%)}
-#loading{position:fixed;inset:0;display:grid;place-items:center;font:600 1.2vw Inter;color:var(--muted);background:var(--night);transition:opacity .8s}
+@media (prefers-reduced-motion:reduce){#walker.go .lg{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
-<div id="scrim"></div>
-
-<section class="st" id="s-cover">
-  <div class="col">
-    <p class="eyebrow">Design Assignment 3 · Public safety</p>
-    <h1>Guard Network</h1>
-    <p class="lead">No guard should have to stand alone.</p>
-  </div>
-  <p class="hint"><span class="key">→</span> start the route</p>
+<div id="view"><div id="stage">
+  <div id="strip">
+<section id="cover" data-transition="fade">
+<svg class="netbg" width="1920" height="1080" viewBox="0 0 1920 1080"><line x1="1240" y1="380" x2="860" y2="200" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.08;1" dur="2.2s" begin="0s"/></line><line x1="1240" y1="380" x2="1560" y2="170" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.12;1" dur="2.2s" begin="0s"/></line><line x1="1240" y1="380" x2="1760" y2="430" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.17;1" dur="2.2s" begin="0s"/></line><line x1="1240" y1="380" x2="1600" y2="660" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.22;1" dur="2.2s" begin="0s"/></line><line x1="1240" y1="380" x2="980" y2="580" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.26;1" dur="2.2s" begin="0s"/></line><line x1="860" y1="200" x2="560" y2="320" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.30;1" dur="2.2s" begin="0s"/></line><line x1="560" y1="320" x2="290" y2="150" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.35;1" dur="2.2s" begin="0s"/></line><line x1="1560" y1="170" x2="1860" y2="120" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.40;1" dur="2.2s" begin="0s"/></line><line x1="1760" y1="430" x2="1860" y2="120" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.44;1" dur="2.2s" begin="0s"/></line><line x1="980" y1="580" x2="560" y2="320" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.48;1" dur="2.2s" begin="0s"/></line><line x1="860" y1="200" x2="1560" y2="170" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.53;1" dur="2.2s" begin="0s"/></line><line x1="1600" y1="660" x2="1340" y2="760" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.57;1" dur="2.2s" begin="0s"/></line><line x1="980" y1="580" x2="1340" y2="760" stroke="#3B5280" stroke-width="3" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="1000;1000;0" keyTimes="0;0.62;1" dur="2.2s" begin="0s"/></line><circle cx="860" cy="200" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.10;1" dur="1.6s" begin="0s"/></circle><circle cx="1560" cy="170" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.16;1" dur="1.6s" begin="0s"/></circle><circle cx="1760" cy="430" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.22;1" dur="1.6s" begin="0s"/></circle><circle cx="1600" cy="660" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.28;1" dur="1.6s" begin="0s"/></circle><circle cx="980" cy="580" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.34;1" dur="1.6s" begin="0s"/></circle><circle cx="560" cy="320" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.40;1" dur="1.6s" begin="0s"/></circle><circle cx="290" cy="150" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.46;1" dur="1.6s" begin="0s"/></circle><circle cx="1860" cy="120" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.52;1" dur="1.6s" begin="0s"/></circle><circle cx="1340" cy="760" r="9" fill="#3DDC97" opacity="0.85"><animate attributeName="r" values="0;0;9" keyTimes="0;0.58;1" dur="1.6s" begin="0s"/></circle><circle cx="980" cy="580" r="7" fill="#FFB020" opacity="0"><set attributeName="opacity" to="1" begin="2.2s"/><animateMotion path="M0 0 L260 -200" dur="2.8s" begin="2.2s" repeatCount="indefinite"/></circle><circle cx="1600" cy="660" r="7" fill="#FFB020" opacity="0"><set attributeName="opacity" to="1" begin="2.7s"/><animateMotion path="M0 0 L-360 -280" dur="2.8s" begin="2.7s" repeatCount="indefinite"/></circle><circle cx="860" cy="200" r="7" fill="#FFB020" opacity="0"><set attributeName="opacity" to="1" begin="3.2s"/><animateMotion path="M0 0 L380 180" dur="2.8s" begin="3.2s" repeatCount="indefinite"/></circle><circle cx="1240" cy="380" r="18" fill="none" stroke="#FFB020" stroke-width="3" opacity="0"><animate attributeName="r" values="18;260" dur="3.6s" begin="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="3.6s" begin="1.4s" repeatCount="indefinite"/></circle><circle cx="1240" cy="380" r="18" fill="none" stroke="#FFB020" stroke-width="3" opacity="0"><animate attributeName="r" values="18;260" dur="3.6s" begin="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="3.6s" begin="2.6s" repeatCount="indefinite"/></circle><circle cx="1240" cy="380" r="18" fill="none" stroke="#FFB020" stroke-width="3" opacity="0"><animate attributeName="r" values="18;260" dur="3.6s" begin="3.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="3.6s" begin="3.8s" repeatCount="indefinite"/></circle><circle cx="1240" cy="380" r="18" fill="#FFB020"><animate attributeName="r" values="0;0;18" keyTimes="0;0.4;1" dur="1.4s" begin="0s"/></circle></svg>
+<div class="coverbox">
+<p class="eyebrow a-rise" style="--i:3">Design Assignment 3 · Public safety</p>
+<h1 class="hero a-rise" style="--i:4">Guard Network</h1>
+<p class="lead a-rise" style="--i:6">No guard should have to stand alone.</p>
+</div>
 </section>
 
-<section class="st" id="s-join">
-  <div class="col">
-    <p class="eyebrow">Before we start</p>
-    <h2>Join the<br>network.</h2>
-    <div class="steps">
-      <div class="step"><span class="num">1</span>Scan the code</div>
-      <div class="step"><span class="num">2</span>Tap “Join”</div>
-      <div class="step"><span class="num">3</span>Keep your phone ready – you’ll need it soon</div>
-    </div>
-    <p class="url">theyoinkler.github.io/vaktarnatverk-demo</p>
-  </div>
-  <div class="count"><b id="cnt">0</b><span>phones in the network</span></div>
+<section id="join" class="night" data-transition="fade">
+<div class="joinrow">
+<div class="joincol">
+<p class="eyebrow a-rise" style="--i:0">Before we start</p>
+<h2 class="display a-rise" style="--i:1">Join the<br>network.</h2>
+<div class="steps">
+<div class="step a-rise" style="--i:3"><p class="stepnum">1</p><p class="steptext">Scan the code</p></div>
+<div class="step a-rise" style="--i:4"><p class="stepnum">2</p><p class="steptext">Tap “Join”</p></div>
+<div class="step a-rise" style="--i:5"><p class="stepnum">3</p><p class="steptext">Keep your phone ready – you’ll need it soon</p></div>
+</div>
+</div>
+<div class="qrcol">
+<div class="qrcard"><svg aria-label="QR code for the demo site" viewBox="0 0 33 33" width="440" height="440" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM13 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM32 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM31 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM1 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM32 24h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM26 29h1v1h-1zM28 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM28 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1z" fill="#0B0F17"/></svg></div>
+<p class="url a-fade" style="--i:6">theyoinkler.github.io/vaktarnatverk-demo</p>
+</div>
+</div>
 </section>
 
-<section class="st" id="s-risk">
-  <div class="col">
-    <p class="eyebrow">Security guards and public order officers</p>
-    <h2>13×</h2>
-    <p class="lead">higher risk of serious injury from threats and violence than the average for all occupations.</p>
-  </div>
-  <p class="src">Source: AFA Försäkring (2021). Serious injury = more than 30 days of sick leave.</p>
+<section id="risk" class="amberbg foot" data-transition="fade">
+<div class="body" style="gap:28px">
+<p class="eyebrow a-rise" style="--i:0">Security guards and public order officers</p>
+<div class="bigrow a-rise" style="--i:1"><p class="n bignum">13</p><p class="bigx">×</p></div>
+<p class="amberlead a-rise" style="--i:4">higher risk of serious injury from threats and violence than the average for all occupations.</p>
+</div>
+<p class="source">Source: AFA Försäkring (2021). Serious injury = more than 30 days of sick leave.</p>
 </section>
 
-<section class="st" id="s-alone">
-  <div class="col">
-    <p class="eyebrow">Lone work</p>
-    <h2>The client pays for one guard.</h2>
-    <p class="lead">Backup exists – but it’s far away, and nobody knows when things start to get dangerous.</p>
-  </div>
-  <p class="src">Source: SVT (2018), report on guards sent out on solo assignments.</p>
+<section id="alone" class="foot" data-transition="fade">
+<div class="split">
+<div class="textcol">
+<p class="eyebrow a-rise" style="--i:0">Lone work</p>
+<h2 class="display a-rise" style="--i:1">The client pays for one guard.</h2>
+<p class="lead a-rise" style="--i:3">Backup exists – but it’s far away, and nobody knows when things start to get dangerous.</p>
+</div>
+<div class="a-fade" style="--i:2"><svg aria-label="A single dot in the dark sending signals that fade before they reach anyone else" width="720" height="720" viewBox="0 0 720 720"><rect x="0" y="0" width="720" height="720" rx="48" fill="#0F1626"/><circle cx="360" cy="360" r="300" fill="none" stroke="#1C2740" stroke-width="2" stroke-dasharray="6 14"/><circle cx="70" cy="90" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="640" cy="120" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="90" cy="610" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="650" cy="640" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="360" cy="40" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="30" cy="350" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="690" cy="380" r="7" fill="#3A4660"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1.8s" begin="0s"/></circle><circle cx="360" cy="360" r="14" fill="none" stroke="#3DDC97" stroke-width="3" opacity="0"><animate attributeName="r" values="14;170" dur="4.5s" begin="1.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="4.5s" begin="1.0s" repeatCount="indefinite"/></circle><circle cx="360" cy="360" r="14" fill="none" stroke="#3DDC97" stroke-width="3" opacity="0"><animate attributeName="r" values="14;170" dur="4.5s" begin="2.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="4.5s" begin="2.5s" repeatCount="indefinite"/></circle><circle cx="360" cy="360" r="14" fill="none" stroke="#3DDC97" stroke-width="3" opacity="0"><animate attributeName="r" values="14;170" dur="4.5s" begin="4.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="4.5s" begin="4.0s" repeatCount="indefinite"/></circle><circle cx="360" cy="360" r="16" fill="#3DDC97"/></svg></div>
+</div>
+<p class="source">Source: SVT (2018), report on guards sent out on solo assignments.</p>
 </section>
 
-<div class="tag" id="tag-avg">Average occupation <i>1×</i></div>
-<div class="tag" id="tag-guard">Security guards <i>13×</i></div>
-<div class="tag" id="tag-backup">Backup – far away</div>
-<div id="chip"><span id="chipn">0</span>&nbsp;in the network</div>
-
-<div id="route"><svg id="routesvg" preserveAspectRatio="none"></svg></div>
-<svg id="walker" viewBox="0 0 22 34" aria-hidden="true">
-  <rect x="3" y="0" width="16" height="13" rx="3" fill="#F2C29B"/><rect x="2" y="-1" width="18" height="5" rx="2" fill="#1E2A4A"/>
-  <rect x="2" y="3" width="18" height="1.6" fill="#DDF02E"/><rect x="7" y="6" width="2" height="3" rx="1" fill="#1B1E2B"/><rect x="13" y="6" width="2" height="3" rx="1" fill="#1B1E2B"/>
-  <rect x="4" y="13" width="14" height="11" rx="2.5" fill="#DDF02E"/><rect x="4" y="17" width="14" height="1.4" fill="#E4EAF2"/>
-  <rect class="lg l1" x="6" y="23" width="4.5" height="10" rx="1.5" fill="#25345C"/><rect class="lg l2" x="11.5" y="23" width="4.5" height="10" rx="1.5" fill="#25345C"/>
-</svg>
-<div id="toast"></div>
-<div id="loading">Loading the route …</div>
+  </div>
+  <canvas id="gl"></canvas>
+  <div id="live"><b id="cnt">0</b>phones in the network</div>
+  <div id="route"><svg id="routesvg" viewBox="0 0 1920 44"></svg></div>
+  <svg id="walker" viewBox="0 0 22 34" aria-hidden="true">
+    <rect x="3" y="0" width="16" height="13" rx="3" fill="#F2C29B"/><rect x="2" y="-1" width="18" height="5" rx="2" fill="#1E2A4A"/>
+    <rect x="2" y="3" width="18" height="1.6" fill="#DDF02E"/><rect x="7" y="6" width="2" height="3" rx="1" fill="#1B1E2B"/><rect x="13" y="6" width="2" height="3" rx="1" fill="#1B1E2B"/>
+    <rect x="4" y="13" width="14" height="11" rx="2.5" fill="#DDF02E"/><rect x="4" y="17" width="14" height="1.4" fill="#E4EAF2"/>
+    <rect class="lg l1" x="6" y="23" width="4.5" height="10" rx="1.5" fill="#25345C"/><rect class="lg l2" x="11.5" y="23" width="4.5" height="10" rx="1.5" fill="#25345C"/>
+  </svg>
+  <div id="toast"></div>
+</div></div>
 
 <script src="vendor/qrcode.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -140,38 +107,39 @@ h2{font-size:4.3vw}
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+try{ await Promise.race([document.fonts.load('700 100px "Space Grotesk"'), new Promise(r => setTimeout(r, 2500))]); }catch(e){}
 
-try{ await Promise.race([document.fonts.load('700 100px "Space Grotesk"'), wait0(2500)]); }catch(e){}
-function wait0(ms){ return new Promise(r => setTimeout(r, ms)); }
-const JOIN_URL = "https://theyoinkler.github.io/vaktarnatverk-demo/";
 const ROOM = "da3-vaktarnat-k7q2m9x4";
-const TOTAL_STOPS = 19;   // the full presentation; this build has the first four
-const params = new URLSearchParams(location.search);
+const TOTAL_STOPS = 19;                 // the whole presentation; this build has the first four
+const W = 1920, H = 1080, FLOOR_PX = 1000;   // where Lina's feet touch, in slide pixels
+const stage = document.getElementById('stage'), strip = document.getElementById('strip');
+const sections = [...strip.querySelectorAll(':scope > section')];
+sections.forEach((s, k) => s.style.left = (k * W) + 'px');
 
-/* ================= renderer ================= */
+/* ---------- fit the 1920×1080 stage to the window ---------- */
+let K = 1;
+function fit(){ K = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${K})`;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * K); renderer.setSize(W, H, false); }
+
+/* ---------- 3D: a transparent layer that only holds Lina ---------- */
 const canvas = document.getElementById('gl');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setClearColor(0x000000, 0);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x1d1846, 0.011);
-const camera = new THREE.PerspectiveCamera(38, 16/9, 0.1, 900);
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1024, 576), 0.75, 0.55, 0.82);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
-function resize(){
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); composer.setSize(w, h);
-  camera.aspect = w / h; camera.updateProjectionMatrix(); drawRoute();
-}
-addEventListener('resize', resize);
+const camera = new THREE.PerspectiveCamera(22, W / H, .5, 200);
+const CAM_H = 6.2, CAM_D = 28, AIM_H = 4.6;
+scene.add(new THREE.HemisphereLight(0xdfe4ff, 0x4a3c6a, 2.0));
+const key = new THREE.DirectionalLight(0xfff1e0, 2.4);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, {left:-6, right:6, top:6, bottom:-6, near:1, far:60});
+key.shadow.bias = -0.0004; key.shadow.normalBias = .02; key.shadow.radius = 6;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0x8fe3ff, 1.4); rim.position.set(6, 6, -8); scene.add(rim, rim.target);
+// invisible floor that only catches Lina's shadow
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 40), new THREE.ShadowMaterial({opacity:.32}));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.position.set(100, 0, 0); scene.add(floor);
 
 /* ================= helpers ================= */
 const mats = new Map();
@@ -200,82 +168,6 @@ function textTex(text, {w = 1024, h = 256, font = '700 150px "Space Grotesk"', c
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 
-/* ================= world ================= */
-const STX = [0, 22, 44, 66];            // station x positions along the route
-// sky gradient dome
-const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
-  side:THREE.BackSide, depthWrite:false, fog:false,
-  uniforms:{top:{value:new THREE.Color(0x0c0f33)}, mid:{value:new THREE.Color(0x3a2a7a)}, low:{value:new THREE.Color(0x6a3f8f)}},
-  vertexShader:`varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader:`uniform vec3 top,mid,low; varying vec3 p; void main(){ float h = p.y;
-    vec3 c = mix(low, mid, smoothstep(-.05,.18,h)); c = mix(c, top, smoothstep(.18,.7,h)); gl_FragColor = vec4(c,1.); }`
-}));
-scene.add(sky);
-// stars
-{
-  const n = 1400, pos = new Float32Array(n*3);
-  for(let i = 0; i < n; i++){
-    const th = Math.random()*Math.PI*2, ph = Math.acos(Math.random()*.9+.05);
-    pos[i*3] = 420*Math.sin(ph)*Math.cos(th); pos[i*3+1] = 420*Math.cos(ph); pos[i*3+2] = 420*Math.sin(ph)*Math.sin(th);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  sky.add(new THREE.Points(g, new THREE.PointsMaterial({color:0xdfe6ff, size:1.6, sizeAttenuation:false, fog:false, transparent:true, opacity:.85})));
-}
-// moon
-{ const m = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.MeshBasicMaterial({color:new THREE.Color(0xfff1c9).multiplyScalar(1.6), toneMapped:false, fog:false}));
-  m.position.set(-150, 150, -330); sky.add(m); }
-
-// lights
-scene.add(new THREE.HemisphereLight(0x8f86ff, 0x2a1f4a, 1.25));
-const moon = new THREE.DirectionalLight(0xb9c4ff, 1.6);
-moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
-Object.assign(moon.shadow.camera, {left:-14, right:14, top:14, bottom:-14, near:1, far:80});
-moon.shadow.bias = -0.0005; moon.shadow.normalBias = .02;
-scene.add(moon, moon.target);
-const rimL = new THREE.DirectionalLight(0xff5fd2, .55); rimL.position.set(30, 8, -20); scene.add(rimL);
-const rimR = new THREE.DirectionalLight(0x45e0ff, .55); rimR.position.set(-30, 8, -10); scene.add(rimR);
-
-// ground: paving tiles
-{
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#463f86'; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = '#4d4690'; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128);
-  g.strokeStyle = '#3a3474'; g.lineWidth = 4; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(128,0); g.lineTo(128,256); g.moveTo(0,128); g.lineTo(256,128); g.stroke();
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(160, 60); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(640, 240), new THREE.MeshStandardMaterial({map:t, roughness:.55, metalness:.05}));
-  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; ground.position.set(120, 0, -40); scene.add(ground);
-}
-// skyline with lit windows
-function windowTex(){
-  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, 64, 128);
-  for(let y = 4; y < 124; y += 10) for(let x = 4; x < 60; x += 10) if(Math.random() < .14){
-    g.fillStyle = ['#ffc978','#ffe3a3','#9fe8ff','#ff9fd8'][Math.random()*4|0]; g.fillRect(x, y, 6, 6); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t;
-}
-const winTexs = [windowTex(), windowTex(), windowTex()];
-for(let i = 0; i < 70; i++){
-  const w = 5 + Math.random()*8, h = 7 + Math.random()*26, d = 5 + Math.random()*6;
-  const x = -80 + i*4.2 + Math.random()*3, z = -70 - Math.random()*55;
-  const col = ['#2b2660','#33296b','#241f55','#3b2f78'][i%4];
-  const t = winTexs[i%3].clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.round(w/3), Math.round(h/5));
-  const m = new THREE.MeshStandardMaterial({color:col, roughness:.8, emissive:0xffffff, emissiveMap:t, emissiveIntensity:.9});
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, h/2, z); scene.add(b);
-  if(Math.random() < .25){ const a = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4), mat('#2a3148')); a.position.set(x, h + 2, z); scene.add(a);
-    const l = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 8), glowMat('#ff4d5a', 3)); l.position.set(x, h + 4.1, z); scene.add(l); }
-}
-// lamp post
-function lamp(x, z, color = '#FFB25C', power = 38){
-  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-  at(rbox(.22, 5.6, .22, '#2a3148', .05), 0, 2.8, 0, g);
-  at(rbox(1.1, .16, .18, '#2a3148', .05), .45, 5.55, 0, g);
-  at(rbox(.8, .22, .45, glowMat(color, 2.4), .08), .9, 5.45, 0, g);
-  const pl = new THREE.PointLight(color, power, 14, 1.6); pl.position.set(.9, 5.1, 0); g.add(pl);
-  return g;
-}
-// crate / props
-function crate(x, z, s = 1, color = '#C98B4E'){ return at(rbox(1.1*s, 1*s, 1.1*s, color, .07*s), x, .5*s, z); }
-function barrel(x, z, color){ const m = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 1.05, 20), mat(color)); m.castShadow = m.receiveShadow = true; return at(m, x, .525, z); }
 
 /* ================= the guard (Lina) ================= */
 const SKIN = '#F2C29B', HAIR = '#6B4226';
@@ -347,6 +239,7 @@ class Guard {
     const P = {
       stand:{by:0, lL:0, lR:0, aL:[0,0,-.06], aR:[0,0,.06]},
       sit:{by:-.1, lL:-1.45, lR:-1.45, aL:[-.55,0,-.1], aR:[-.55,0,.1]},
+      floor:{by:-.47, lL:-1.5, lR:-1.5, aL:[.55,0,-.25], aR:[.55,0,.25]},
       point:{by:0, lL:0, lR:0, aL:[0,0,-.12], aR:[-.25,0,2.15]},
       cheer:{by:0, lL:0, lR:0, aL:[0,0,-2.6], aR:[0,0,2.6]},
       guard:{by:0, lL:0, lR:0, aL:[-.9,0,.25], aR:[-.9,0,-.25]},
@@ -399,249 +292,143 @@ class Guard {
     this.eyes.forEach(e => e.scale.y = bl);
   }
 }
+
 function wait(s){ return new Promise(r => setTimeout(r, s * 1000)); }
 
-/* ================= the network in the sky ================= */
-const net = new THREE.Group(); scene.add(net);
-const nodeGeo = new THREE.SphereGeometry(1, 14, 10);
-const nodeMat = glowMat('#7fe8ff', 2.4), joinMat = glowMat('#FFB020', 3);
-const nodes = [];
-const lineGeo = new THREE.BufferGeometry(); const linePos = [];
-const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({color:new THREE.Color('#7fe8ff').multiplyScalar(1.2), transparent:true, opacity:.6, toneMapped:false, fog:false}));
-net.add(lines);
-function addNode(p, joined){
-  const m = new THREE.Mesh(nodeGeo, joined ? joinMat : nodeMat);
-  m.position.copy(p); m.userData = {s: joined ? .9 : .6 + Math.random() * .5, born: performance.now() / 1000, joined};
-  m.scale.setScalar(joined ? .001 : m.userData.s); net.add(m);
-  // link to the 2 nearest existing nodes
-  const near = nodes.map(n => [n, n.position.distanceTo(p)]).sort((a, b) => a[1] - b[1]).slice(0, joined ? 2 : 2);
-  for(const [n, d] of near) if(d < 60) linePos.push(p.x, p.y, p.z, n.position.x, n.position.y, n.position.z);
-  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
-  nodes.push(m); return m;
-}
-const R = (a, b) => a + Math.random() * (b - a);
-for(let i = 0; i < 44; i++) addNode(new THREE.Vector3(R(-110, 110), R(26, 78), R(-150, -110)), false);
-let joinedShown = 0;
-function showJoined(n){
-  document.getElementById('cnt').textContent = n; document.getElementById('chipn').textContent = n;
-  while(joinedShown < n){ joinedShown++;
-    const m = addNode(new THREE.Vector3(R(-80, 80), R(22, 64), R(-125, -100)), true);
-    pulse(m); }
-}
-const pulses = [];
-function pulse(m){ const r = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 40), new THREE.MeshBasicMaterial({color:new THREE.Color('#FFB020').multiplyScalar(2.5), transparent:true, toneMapped:false, side:THREE.DoubleSide, fog:false}));
-  r.position.copy(m.position); net.add(r); pulses.push({r, t:0}); }
-
-/* ================= stations ================= */
 const lina = new Guard();
-const tags = {};
-// 0 · cover – a low wall at the edge of the plaza, skyline beyond
-at(rbox(12, .5, .7, '#5a4f9a', .08), STX[0], .25, -.75);
-lamp(STX[0] - 7, -1.6, '#FFB25C', 26);
-// 1 · join – a QR billboard
-let qrBoard;
-{
-  const g = qrBoard = new THREE.Group(); g.position.set(STX[1] + 3.6, 0, -1.6); g.rotation.y = -.22; scene.add(g);
-  for(const x of [-1.2, 1.2]) at(rbox(.18, 1.6, .18, '#2a3148', .04), x, .8, -.1, g);
-  at(rbox(3.6, 3.9, .22, '#1E1B3A', .14), 0, 3.35, 0, g);
-  const qr = qrcode(0, 'M'); qr.addData(JOIN_URL); qr.make();
-  const n = qr.getModuleCount(), px = 1024, cv = document.createElement('canvas'); cv.width = cv.height = px;
-  const q = cv.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, px, px);
-  const cell = Math.floor(px / (n + 8)), off = Math.floor((px - cell * n) / 2); q.fillStyle = '#0B0F17';
-  for(let r = 0; r < n; r++) for(let c2 = 0; c2 < n; c2++) if(qr.isDark(r, c2)) q.fillRect(off + c2 * cell, off + r * cell, cell, cell);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.anisotropy = 8;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), new THREE.MeshBasicMaterial({map:t, toneMapped:false, color:new THREE.Color(.6, .6, .6)}));
-  at(face, 0, 3.45, .115, g);
-  const head = textTex('JOIN THE NETWORK', {w:1024, h:128, font:'700 84px "Space Grotesk"', color:'#FFB020'});
-  at(new THREE.Mesh(new THREE.PlaneGeometry(3.1, .39), new THREE.MeshBasicMaterial({map:head, transparent:true, toneMapped:false})), 0, 5.55, .115, g);
-  const pl = new THREE.PointLight('#9fe8ff', 8, 7, 1.6); pl.position.set(0, .8, 1.4); g.add(pl);
-}
-lamp(STX[1] - 3.5, -2.2, '#FFB25C', 30);
-crate(STX[1] + 7, -1.8, 1); crate(STX[1] + 7.7, -2.6, .8, '#b8783f'); barrel(STX[1] - 1.5, -3, '#4DA3FF');
-// 2 · risk – two pillars
-const UNIT = .32;
-let avgP, guardP, riskLight;
-{
-  avgP = at(rbox(1.1, UNIT, 1.1, '#9aa3c0', .06), STX[2] + 4.0, UNIT/2, -2.6);
-  guardP = at(rbox(1.1, 1, 1.1, mat('#FF9F1A', {glow:.12}), .08), STX[2] + 5.8, .5, -2.6);
-  guardP.scale.y = .001; guardP.position.y = 0;
-  riskLight = new THREE.SpotLight('#FFB020', 0, 24, .6, .5, 1.3); riskLight.position.set(STX[2] + 3.4, 11, 4); riskLight.target.position.set(STX[2] + 5, 0, -2);
-  scene.add(riskLight, riskLight.target);
-  tags.avg = {el:document.getElementById('tag-avg'), p:new THREE.Vector3(STX[2] + 4.0, UNIT + .35, -2.6)};
-  tags.guard = {el:document.getElementById('tag-guard'), p:new THREE.Vector3(STX[2] + 5.8, 13 * UNIT + .4, -2.6)};
-}
-barrel(STX[2] - 2.5, -2.6, '#FF7A45'); barrel(STX[2] - 1.7, -3.2, '#FFD36B');
-// 3 · alone – one lamp, backup far away
-lamp(STX[3] - 1.6, -1.4, '#FFB25C', 44);
-const backup = [];
-{
-  const bx = STX[3] + 17, bz = -44;
-  lamp(bx + 1.6, bz - 1, '#FFB25C', 90);
-  for(const [dx, skin, hair] of [[-.7, '#D99A6C', '#1E1A1A'], [.7, '#E2AC84', '#2A1F33']]){
-    const g = new Guard({skin, hair, ponytail: dx > 0}); g.place(bx + dx, bz, 0.3); backup.push(g);
-  }
-  // a dotted trail on the ground from Lina towards the backup
-  const dash = new THREE.BoxGeometry(.5, .02, .14), dmat = glowMat('#FFB020', 1.6);
-  const a = new THREE.Vector3(STX[3] + 1.4, .02, -.6), b2 = new THREE.Vector3(bx, .02, bz + 2);
-  const len = a.distanceTo(b2), dir = b2.clone().sub(a).normalize(), ang = Math.atan2(dir.x, dir.z);
-  for(let s = 0; s < len; s += 1.3){ const d = new THREE.Mesh(dash, dmat); d.position.copy(a).addScaledVector(dir, s); d.rotation.y = ang + Math.PI/2; scene.add(d); }
-  tags.backup = {el:document.getElementById('tag-backup'), p:new THREE.Vector3(bx, 2.6, bz)};
-}
-crate(STX[3] - 4, -2.4, 1.2, '#E0574B'); crate(STX[3] - 2.8, -3.2, .9);
+lina.root.scale.setScalar(1.55);
 
-/* ================= cameras ================= */
-const CAMS = [
-  {p:[STX[0] - 1.5, 1.6, 7.5], l:[STX[0] + 3, 3.0, -10]},
-  {p:[STX[1] - 1.2, 2.1, 8.4], l:[STX[1] + 2.4, 2.25, -.8]},
-  {p:[STX[2] + .4, 1.5, 9.0], l:[STX[2] + 3.4, 2.35, -1.2]},
-  {p:[STX[3] - 3.2, 3.0, 9.6], l:[STX[3] + 5.5, 1.1, -14]},
+/* ---------- slide pixels ⇄ world ---------- */
+let PPU = 100;                     // slide pixels per world unit at the floor line
+let SW = W / PPU;                  // one slide's width in world units
+function calib(){
+  camera.position.set(0, CAM_H, CAM_D); camera.lookAt(0, AIM_H, 0); camera.updateMatrixWorld();
+  const a = new THREE.Vector3(0, 0, 0).project(camera), b = new THREE.Vector3(1, 0, 0).project(camera);
+  PPU = (b.x - a.x) / 2 * W; SW = W / PPU;
+}
+// slide k, pixel x → world x on the floor
+const wx = (k, px) => k * SW + (px - W / 2) / PPU + SW / 2;
+// the camera's x for a (fractional) slide index
+const camXFor = f => f * SW + SW / 2;
+function rectOf(sel, k){
+  const el = sections[k].querySelector(sel); if(!el) return null;
+  const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  return {x:(r.left - s.left) / K - (parseFloat(sections[k].style.left) - view.f * W), y:(r.top - s.top) / K, w:r.width / K, h:r.height / K};
+}
+const view = {f:0};                // which slide is showing (fractional while walking)
+function applyView(){
+  strip.style.transform = `translateX(${-view.f * W}px)`;
+  const cx = camXFor(view.f);
+  camera.position.set(cx, CAM_H, CAM_D); camera.lookAt(cx, AIM_H, 0);
+}
+
+/* ---------- what Lina does on each slide ---------- */
+// spot: where she stands (slide px), plus her arrival routine
+const STOPS = [
+  { spot:() => 1240,
+    arrive: async tk => { lina.pose = 'floor'; lina.face(-2.6); lina.look = {x:-.62, y:.25}; lina.setWorried(false); } },
+  { spot:() => { const q = rectOf('.qrcard', 1); return q ? q.x - 150 : 1180; },
+    arrive: async tk => { lina.look = {x:0, y:0}; lina.face(.15); await lina.jump(); if(tk !== token) return;
+      lina.face(.45); lina.pose = 'point'; lina.look = {x:-.2, y:.5}; } },
+  { spot:() => 1500,
+    arrive: async tk => { lina.face(-.55); lina.look = {x:0, y:0}; await wait(.7); if(tk !== token) return;
+      lina.look = {x:-.35, y:-.5}; lina.setWorried(true); } },
+  { spot:() => 1050,
+    arrive: async tk => { lina.setWorried(true); lina.face(0); lina.look = {x:0, y:-.7}; await wait(1.3); if(tk !== token) return;
+      lina.look = {x:0, y:.7}; await wait(1.5); if(tk !== token) return; lina.look = {x:0, y:0}; lina.face(.1); } },
 ];
-const camPos = new THREE.Vector3(...CAMS[0].p), camLook = new THREE.Vector3(...CAMS[0].l);
-const camPosT = camPos.clone(), camLookT = camLook.clone();
-let travelling = false;
 
-/* ================= the route (presentation flow) ================= */
+/* ---------- navigation ---------- */
 let cur = 0, token = 0;
-const ids = ['s-cover', 's-join', 's-risk', 's-alone'];
-function showText(i){ ids.forEach((id, k) => document.getElementById(id).classList.toggle('on', k === i)); }
-function setTags(i){ for(const [k, t] of Object.entries(tags)) t.on = (k === 'avg' || k === 'guard') ? i === 2 : (k === 'backup' ? i === 3 : false); }
-function setCam(i){ camPosT.set(...CAMS[i].p); camLookT.set(...CAMS[i].l); }
-
-// what Lina does when she arrives (and how she looks when the slide is shown directly)
-const ARRIVE = [
-  async tk => { lina.pose = 'sit'; lina.face(Math.PI); lina.look = {x:-.5, y:.15}; lina.setWorried(false); },
-  async tk => { lina.look = {x:0, y:0}; lina.faceTo(STX[1] + 6, 6); await lina.jump(); if(tk !== token) return;
-                lina.face(.32); lina.pose = 'point'; lina.look = {x:-.15, y:.45}; },
-  async tk => { lina.face(.75); lina.look = {x:0, y:0}; growPillar(); await wait(1.0); if(tk !== token) return;
-                lina.look = {x:-.5, y:-.55}; lina.setWorried(true); },
-  async tk => { lina.setWorried(true); lina.face(.15); lina.look = {x:0, y:-.6}; await wait(1.4); if(tk !== token) return;
-                lina.look = {x:0, y:.7}; await wait(1.6); if(tk !== token) return; lina.faceTo(STX[3] + 17, -44); lina.look = {x:-.05, y:0}; },
-];
-const SPOT = [[STX[0] + 1.9, -.62], [STX[1], .2], [STX[2] + 1.9, .8], [STX[3], .2]];
-let pillarT = -1;
-function growPillar(){ pillarT = 0; riskLight.userData.on = true; }
-function resetStation(i){
-  if(i !== 2){ pillarT = -1; guardP.scale.y = .001; riskLight.userData.on = false; }
-}
-
+function holdSlide(k){ const s = sections[k], c = s.cloneNode(true); c.classList.add('hold'); s.replaceWith(c); sections[k] = c; }
+function playSlide(k){ sections[k].classList.remove('hold'); }
 async function go(i, instant = false){
-  if(i < 0 || i >= ids.length){ if(i >= ids.length) toast('This preview ends here – the rest of the route comes in the next round'); return; }
-  const tk = ++token; const from = cur; cur = i;
-  showText(-1); setTags(-1); resetStation(i);
+  if(i >= STOPS.length){ toast('This preview ends here – the rest of the route comes in the next round'); return; }
+  if(i < 0) return;
+  const tk = ++token, from = cur; cur = i;
+  document.getElementById('live').classList.toggle('on', i === 1);
   lina.setWorried(false);
-  if(instant || Math.abs(i - from) > 1){
-    lina.pose = 'stand'; lina.place(SPOT[i][0], SPOT[i][1], 0); setCam(i); camPos.copy(camPosT); camLook.copy(camLookT);
+  holdSlide(i);
+  const target = wx(i, STOPS[i].spot());
+  if(instant || Math.abs(i - from) !== 1){
+    view.f = i; applyView(); lina.pose = 'stand'; lina.look = {x:0, y:0}; lina.place(target, 0, 0);
   } else {
-    // stand up, march to the next stop, camera tracking alongside
-    if(lina.pose === 'sit'){ lina.look = {x:0, y:0}; lina.pose = 'stand'; await wait(.55); if(tk !== token) return;
-      lina.root.position.z += .45; }
+    if(lina.pose === 'floor'){ lina.look = {x:0, y:0}; lina.pose = 'stand'; await wait(.6); if(tk !== token) return; }
     lina.pose = 'stand'; lina.look = {x:0, y:0};
-    travelling = true; walkerGo(true);
-    await lina.walkTo(SPOT[i][0], SPOT[i][1], i > from ? 5.2 : 8);
-    travelling = false; walkerGo(false);
+    const start = lina.root.position.x, f0 = view.f;
+    walk = {start, target, f0, f1:i};
+    walkerGo(true);
+    await lina.walkTo(target, 0, i > from ? 5.4 : 9);
+    walk = null; walkerGo(false);
     if(tk !== token) return;
+    view.f = i; applyView();
   }
-  setCam(i);
-  ARRIVE[i](tk);
-  await wait(.35); if(tk !== token) return;
-  showText(i); setTags(i);
-  if(i >= 1) document.getElementById('chip').classList.toggle('on', i >= 2);
+  playSlide(i);
+  STOPS[i].arrive(tk);
 }
+let walk = null;
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 addEventListener('keydown', e => {
   if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); go(cur + 1); }
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); go(cur - 1); }
   else if(e.key === 'f' || e.key === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(()=>{}); }
-  else if(e.key === 'j' || e.key === 'J'){ showJoined(joinedShown + 1); }   // rehearsal: fake a phone joining
-  else if(/^[1-4]$/.test(e.key)){ go(+e.key - 1, true); }
+  else if(e.key === 'j' || e.key === 'J'){ setCount(count + 1); }        // rehearsal: pretend a phone joined
+  else if(/^[1-9]$/.test(e.key) && +e.key <= STOPS.length){ go(+e.key - 1, true); }
 });
-canvas.addEventListener('click', () => go(cur + 1));
+stage.addEventListener('click', () => go(cur + 1));
 
-/* ================= route bar ================= */
+/* ---------- route bar ---------- */
 const routeSvg = document.getElementById('routesvg'), walker = document.getElementById('walker');
-let routePts = [];
-function drawRoute(){
-  const W = innerWidth, H = innerHeight * .08, y0 = H * .55;
-  routeSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const x0 = W * .06, x1 = W * .94;
-  routePts = [...Array(TOTAL_STOPS)].map((_, k) => [x0 + (x1 - x0) * k / (TOTAL_STOPS - 1), y0 + Math.sin(k * 1.3) * H * .12]);
-  const d = routePts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+const RP = [...Array(TOTAL_STOPS)].map((_, k) => [120 + 1680 * k / (TOTAL_STOPS - 1), 26 + Math.sin(k * 1.3) * 5]);
+{
+  const d = RP.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
   routeSvg.innerHTML = `<path d="${d}" fill="none" stroke="#3a4262" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
     <path id="done" d="${d}" fill="none" stroke="#FFB020" stroke-width="3" stroke-linecap="round"/>` +
-    routePts.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="${k < ids.length ? 5 : 3.5}" fill="${k < ids.length ? '#F3F1EA' : '#3a4262'}" id="dot${k}"/>`).join('');
-  const done = document.getElementById('done'); done.dataset.len = done.getTotalLength();
+    RP.map((p, k) => `<circle id="dot${k}" cx="${p[0]}" cy="${p[1]}" r="${k < STOPS.length ? 5 : 3.5}" fill="${k < STOPS.length ? '#F3F1EA' : '#3a4262'}"/>`).join('');
 }
+const doneP = document.getElementById('done'), doneL = doneP.getTotalLength();
 function updateRoute(){
-  if(!routePts.length) return;
-  // progress along the route = Lina's x between stations
-  const x = lina.root.position.x; let f = 0;
-  for(let k = 0; k < STX.length - 1; k++){ if(x >= STX[k]) f = k + Math.min(1, (x - STX[k]) / (STX[k+1] - STX[k])); }
-  const k0 = Math.min(TOTAL_STOPS - 2, Math.floor(f)), u = f - k0;
-  const a = routePts[k0], b = routePts[k0 + 1];
-  const px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u;
-  walker.style.left = px + 'px';
-  const done = document.getElementById('done'), L = +done.dataset.len;
-  done.style.strokeDasharray = `${L * f / (TOTAL_STOPS - 1)} ${L}`;
-  for(let k = 0; k < ids.length; k++) document.getElementById('dot' + k)?.setAttribute('fill', k <= f + .01 ? '#FFB020' : '#F3F1EA');
+  const f = Math.max(0, Math.min(TOTAL_STOPS - 1, view.f));
+  const k0 = Math.min(TOTAL_STOPS - 2, Math.floor(f)), u = f - k0, a = RP[k0], b = RP[k0 + 1];
+  walker.style.left = (a[0] + (b[0] - a[0]) * u) + 'px';
+  doneP.style.strokeDasharray = `${doneL * f / (TOTAL_STOPS - 1)} ${doneL}`;
+  for(let k = 0; k < STOPS.length; k++) document.getElementById('dot' + k).setAttribute('fill', k <= f + .01 ? '#FFB020' : '#F3F1EA');
 }
 function walkerGo(v){ walker.classList.toggle('go', v); }
 
-/* ================= live connection (Firebase) ================= */
+/* ---------- live count of phones ---------- */
+let count = 0;
+function setCount(n){ count = n; document.getElementById('cnt').textContent = n; }
 try{
   if(window.firebase){
     firebase.initializeApp({apiKey:"AIzaSyDAlfcV9EMjcQ_JxynWshGPHRujx5M1n_U", authDomain:"vaktarnatverk-demo.firebaseapp.com",
       databaseURL:"https://vaktarnatverk-demo-default-rtdb.europe-west1.firebasedatabase.app", projectId:"vaktarnatverk-demo"});
-    firebase.database().ref('rooms/' + ROOM + '/joined').on('value', s => showJoined(s.numChildren()));
+    firebase.database().ref('rooms/' + ROOM + '/joined').on('value', s => setCount(s.numChildren()));
   }
 }catch(e){ console.warn('live connection unavailable', e); }
 
-/* ================= loop ================= */
-const clock = new THREE.Clock(); const tmp = new THREE.Vector3();
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
 function frame(){
-  const dt = Math.min(clock.getDelta(), .05), now = performance.now() / 1000;
-  lina.update(dt); backup.forEach(g => g.update(dt));
-  // camera: track alongside while marching, settle on the stop's framing
-  if(travelling){
-    const x = lina.root.position.x;
-    camPosT.set(x - 3.4, 1.9, 6.6); camLookT.set(x + 2.2, 1.2, 0);
+  const dt = Math.min(clock.getDelta(), .05);
+  lina.update(dt);
+  if(walk){   // the slides pan exactly as far as Lina has walked
+    const u = Math.max(0, Math.min(1, (lina.root.position.x - walk.start) / (walk.target - walk.start || 1)));
+    view.f = walk.f0 + (walk.f1 - walk.f0) * u; applyView();
   }
-  camPos.x = damp(camPos.x, camPosT.x, 2.6, dt); camPos.y = damp(camPos.y, camPosT.y, 2.6, dt); camPos.z = damp(camPos.z, camPosT.z, 2.6, dt);
-  camLook.x = damp(camLook.x, camLookT.x, 2.6, dt); camLook.y = damp(camLook.y, camLookT.y, 2.6, dt); camLook.z = damp(camLook.z, camLookT.z, 2.6, dt);
-  camera.position.copy(camPos).add(tmp.set(Math.sin(now * .5) * .04, Math.sin(now * .7) * .03, 0));
-  camera.lookAt(camLook);
-  sky.position.set(camera.position.x, 0, camera.position.z);
-  net.position.x = camera.position.x * .9;
-  // shadow camera follows Lina
-  moon.position.set(lina.root.position.x + 8, 22, 12); moon.target.position.set(lina.root.position.x, 0, -2);
-  // network shimmer + new-node pops
-  for(const n of nodes){ const u = n.userData; const age = now - u.born;
-    const s = u.joined ? u.s * Math.min(1, age * 3) * (1 + .5 * Math.max(0, 1 - age * 2)) : u.s * (1 + .15 * Math.sin(now * 2 + n.position.x));
-    n.scale.setScalar(Math.max(.001, s)); }
-  for(let k = pulses.length - 1; k >= 0; k--){ const p = pulses[k]; p.t += dt; const s = 1 + p.t * 9;
-    p.r.scale.setScalar(s); p.r.material.opacity = Math.max(0, 1 - p.t / 1.2); p.r.lookAt(camera.position);
-    if(p.t > 1.2){ net.remove(p.r); pulses.splice(k, 1); } }
-  // risk pillar grows to 13 units
-  if(pillarT >= 0 && pillarT < 1){ pillarT = Math.min(1, pillarT + dt / 1.6); const h = 13 * UNIT * ease(pillarT); guardP.scale.y = Math.max(.001, h); guardP.position.y = h / 2; }
-  riskLight.intensity = damp(riskLight.intensity, riskLight.userData.on ? 110 : 0, 3, dt);
-  // labels pinned to 3D points
-  for(const t of Object.values(tags)){
-    tmp.copy(t.p).project(camera);
-    t.el.style.left = ((tmp.x + 1) / 2 * innerWidth) + 'px'; t.el.style.top = ((1 - tmp.y) / 2 * innerHeight) + 'px';
-    t.el.classList.toggle('on', !!t.on && tmp.z < 1);
-  }
+  const lx = lina.root.position.x;
+  key.position.set(lx - 4, 9, 7); key.target.position.set(lx, 0, 0); rim.target.position.set(lx, 1, 0);
   updateRoute();
-  composer.render(dt);
+  renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
-/* ================= start ================= */
-document.fonts.ready.then(() => {
-  resize();
-  const start = Math.max(0, Math.min(ids.length - 1, (+params.get('stop') || 1) - 1));
-  go(start, true);
-  frame();
-  setTimeout(() => { const l = document.getElementById('loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 900); }, 300);
-});
+/* ---------- start ---------- */
+addEventListener('resize', fit);
+fit(); calib();
+const p = new URLSearchParams(location.search);
+go(Math.max(0, Math.min(STOPS.length - 1, (+p.get('stop') || 1) - 1)), true);
+frame();
 </script>
 </body>
 </html>
