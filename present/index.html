@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;background:#05070c;overflow:hidden}
 #live.on{opacity:1}
 #live b{font:700 34px "Space Grotesk";color:#FFB020}
 #live::before{content:"";width:14px;height:14px;border-radius:50%;background:#FFB020;box-shadow:0 0 16px #FFB020}
+#stage.amber #done{stroke:#17120A}#stage.amber #routesvg circle[fill="#FFB020"]{fill:#17120A}#stage.amber #routesvg path:first-child{stroke:#8a5a00}
 #toast{position:absolute;left:50%;top:40px;transform:translateX(-50%);font:600 24px Inter;padding:14px 26px;border-radius:40px;background:rgba(11,15,23,.88);color:#F3F1EA;opacity:0;transition:opacity .4s}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#walker.go .lg{animation:none}}
@@ -347,6 +348,7 @@ async function go(i, instant = false){
   if(i < 0) return;
   const tk = ++token, from = cur; cur = i;
   document.getElementById('live').classList.toggle('on', i === 1);
+  stage.classList.toggle('amber', sections[i].classList.contains('amberbg'));
   lina.setWorried(false);
   holdSlide(i);
   const target = wx(i, STOPS[i].spot());
