@@ -433,7 +433,7 @@ const STOPS = {
       tk => pain(3, 'fury', 'fury', 'I DON’T EVEN GET PAID', 'fury', 'yell'),
     ] },
   invisible: { spot: () => 1450, arrive: async tk => { lina.face(-.5); lina.setFace('happy'); lina.look = { x: -.2, y: .3 };
-    await wait(1.15); if (!alive(tk)) return;
+    await wait(2.3); if (!alive(tk)) return;
     sfx('scare'); lina.setFace('surprised'); lina.pose = 'cheer'; lina.shake = 2.5; lina.jump(); floatFx(['!', '!!'], lina, 2, '#FF6B6F');
     await wait(.7); if (!alive(tk)) return; lina.shake = .3; lina.pose = 'shiver'; await wait(.8); if (!alive(tk)) return; lina.shake = 0; lina.pose = 'stand';
     lina.setFace('worried'); lina.look = { x: -.5, y: 0 };
