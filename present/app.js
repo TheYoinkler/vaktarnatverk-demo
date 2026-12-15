@@ -107,20 +107,22 @@ function babble(text, voice = 'lina', mood = 'normal') {
   const letters = text.replace(/[^A-Za-zÅÄÖåäö0-9]/g, '');
   const n = Math.min(36, Math.max(2, Math.ceil(letters.length / 2)));
   const loud = /[A-Z]{3}/.test(text) || mood === 'fury' || mood === 'yell';
-  const step = v.step * (mood === 'sad' ? 1.35 : loud ? .8 : 1);
+  const fury = mood === 'fury';
+  const step = v.step * (mood === 'sad' ? 1.35 : mood === 'fury' ? .62 : loud ? .8 : 1);
   for (let i = 0; i < n; i++) {
     const t = t0 + i * step;
     let semi = SCALE[(Math.random() * SCALE.length) | 0] - 4;
     if (mood === 'sad') semi -= 3 + i * .25;
-    if (mood === 'fury') semi += 3 + Math.random() * 3;
+    if (fury) semi += 2 + (i % 2 ? 4 : 0) + Math.random() * 2;
     if (i === n - 1 && /\?\s*$/.test(text)) semi += 7;
     const f = v.base * Math.pow(2, semi / 12);
     const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
-    o.type = loud && voice === 'lina' ? 'sawtooth' : v.wave; o.frequency.setValueAtTime(f, t);
+    o.type = fury ? 'square' : (loud && voice === 'lina' ? 'sawtooth' : v.wave); o.frequency.setValueAtTime(f, t);
+    if (fury) { o.frequency.setValueAtTime(f * 1.12, t + step * .25); o.frequency.setValueAtTime(f, t + step * .5); }
     o.frequency.exponentialRampToValueAtTime(f * (v.slur ? .7 : .86), t + step * .9);
     fl.type = 'lowpass'; fl.frequency.value = loud ? 4200 : 2600; fl.Q.value = 3;
     o.connect(fl); fl.connect(g); g.connect(master);
-    env(g, t, .006, v.vol * (loud ? 1.6 : 1), step * .85); o.start(t); o.stop(t + step + .05);
+    env(g, t, .004, v.vol * (fury ? 1.05 : loud ? 1.6 : 1), step * (fury ? .6 : .85)); o.start(t); o.stop(t + step + .05);
   }
   return n * step;
 }
@@ -161,6 +163,10 @@ function sfx(kind) {
   } else if (kind === 'pop') {
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(900 + Math.random() * 500, t); o.frequency.exponentialRampToValueAtTime(1800, t + .06);
     o.connect(g); g.connect(master); env(g, t, .003, .08, .07); o.start(t); o.stop(t + .1);
+  } else if (kind === 'scare') {
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(1500, t + .12); o.frequency.exponentialRampToValueAtTime(900, t + .35);
+    const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 3000; o.connect(fl); fl.connect(g); g.connect(master); env(g, t, .004, .2, .3); o.start(t); o.stop(t + .45);
+    const n = noise(.18), hp = AC.createBiquadFilter(), g2 = AC.createGain(); hp.type = 'highpass'; hp.frequency.value = 2500; n.connect(hp); hp.connect(g2); g2.connect(master); env(g2, t, .002, .25, .12); n.start(t);
   } else if (kind === 'brr') {
     const o = AC.createOscillator(), am = AC.createOscillator(), ag = AC.createGain(), g = AC.createGain(); o.type = 'square'; o.frequency.value = 240; am.frequency.value = 26; ag.gain.value = .5;
     am.connect(ag); ag.connect(g.gain); o.connect(g); g.connect(master); g.gain.value = .04; o.start(t); am.start(t); o.stop(t + .55); am.stop(t + .55);
@@ -399,14 +405,14 @@ function clearFx() { hushAll(); dizzy(false); fx.querySelectorAll('.fxitem').for
 /* =============== the stops =============== */
 const alive = tk => tk === token;
 const q = (id, s) => sec(id).querySelector(s);
-const kbText = '23:14 – Drunk man in the storage room. Asked him to leave, he left calmly. No injuries.';
+const kbText = '“Less is more” – Markus Lahtinen (2026)';
 let kbLoop = 0;
 const STOPS = {
-  cover: { spot: () => 1240, arrive: async () => { lina.pose = 'floor'; lina.face(-2.6); lina.look = { x: -.62, y: .25 }; } },
-  zero: { scale: () => holeScale('zero0'), spot: () => zeroHole(q('zero', '#zero0')).cx, enter: tk => intoZero('zero0', tk) },
+  cover: { spot: () => 1520, arrive: async () => { lina.pose = 'floor'; lina.face(-2.6); lina.look = { x: -.62, y: .25 }; } },
+  zero: { spot: () => zeroSpot('zero0'), enter: tk => intoZero('zero0', tk), leave: async () => outOfZero() },
   risk: { light: 'amber', light2: true, floor: () => glyph(q('risk', '#thirteen'), '1').base, enter: tk => bonk(tk), leave: async (tk, fwd) => { dizzy(false); lina.setFace('happy'); lina.pose = 'stand'; if (!fwd) return; const g = glyph(q('risk', '#thirteen'), '13'); sfx('hop'); await lina.hopTo(wx(g.right + 330, g.base), fy(g.base), .8, 2.4); } },
   alone: { spot: () => 1430, arrive: async tk => { lina.pose = 'shiver'; lina.setFace('sad'); lina.face(.15); lina.shake = .35; lina.look = { x: .2, y: 0 };
-    while (alive(tk)) { await wait(2.2 + Math.random() * 1.5); if (!alive(tk)) break; sfx('brr'); lina.shake = 1; await wait(.5); lina.shake = .35; } } },
+    while (alive(tk)) { await wait(2.2 + Math.random() * 1.5); if (!alive(tk)) break; lina.shake = 1; await wait(.5); lina.shake = .35; } } },
   gap: { light: 'amber', light2: true, spot: () => 480, enter: tk => zoomIn(tk), leave: async () => zoomOut(),
     arrive: async () => { lina.face(.25); lina.setFace('happy'); },
     steps: [
@@ -415,7 +421,11 @@ const STOPS = {
       tk => pain(2, 'sad', 'down', 'It’s so hard to document during the shift…', 'sad'),
       tk => pain(3, 'fury', 'fury', 'I DON’T EVEN GET PAID', 'fury', 'yell'),
     ] },
-  invisible: { spot: () => 1450, arrive: async tk => { lina.face(-.5); lina.setFace('worried'); lina.look = { x: -.5, y: 0 };
+  invisible: { spot: () => 1450, arrive: async tk => { lina.face(-.5); lina.setFace('happy'); lina.look = { x: -.2, y: .3 };
+    await wait(1.15); if (!alive(tk)) return;
+    sfx('scare'); lina.setFace('surprised'); lina.pose = 'cheer'; lina.shake = 2.5; lina.jump(); floatFx(['!', '!!'], lina, 2, '#FF6B6F');
+    await wait(.7); if (!alive(tk)) return; lina.shake = .3; lina.pose = 'shiver'; await wait(.8); if (!alive(tk)) return; lina.shake = 0; lina.pose = 'stand';
+    lina.setFace('worried'); lina.look = { x: -.5, y: 0 };
     while (alive(tk)) { lina.look = { x: -.55, y: .5 }; await wait(1.8); if (!alive(tk)) break; lina.look = { x: -.55, y: -.5 }; await wait(1.8); } } },
   join: { spot: () => { const b = box(q('join', '.qrcard')); return b.x - 150; }, arrive: async tk => { lina.face(.15); await lina.jump(); if (!alive(tk)) return; sfx('hop');
     lina.face(.45); lina.pose = 'point'; lina.look = { x: -.2, y: .5 }; lina.setFace('joy'); await wait(.3); say(lina, 'Scan it!', { hold: 2.5 }); } },
@@ -424,28 +434,58 @@ const STOPS = {
   inside: { light: 'dark', spot: () => 760, enter: tk => fromDoor(tk), arrive: tk => drunkScene(tk), leave: async () => { drunk.root.visible = false; } },
   write: { scale: () => 1.05, enter: tk => toKeyboard(tk), leave: async (tk, fwd) => { kbLoop++; lina.pose = 'stand'; sfx('hop'); await lina.hopTo(lina.root.position.x + (fwd ? 1.2 : -1.2), fy(FLOOR), .5, .8); ground = fy(FLOOR); } },
   speak: { spot: () => 1000, arrive: tk => singSong(tk), leave: async () => { lina.props.mic.visible = false; lina.bob = 0; } },
-  results: { spot: () => 960, arrive: async tk => { lina.pose = 'think'; lina.setFace('think'); lina.look = { x: -.35, y: 0 }; await wait(.5); if (alive(tk)) say(lina, 'Hmm… which was faster?', { hold: 2.5 }); } },
+  results: { spot: () => 960, arrive: async tk => { lina.pose = 'think'; lina.setFace('think'); lina.look = { x: -.35, y: 0 }; await wait(.5); if (alive(tk)) say(lina, 'Hmm… which was faster?', { hold: 2.5 }); },
+    steps: [async tk => {
+      hushAll(); sec('results').classList.add('stats-on'); lina.pose = 'stand'; lina.setFace('surprised'); lina.look = { x: -.4, y: 0 };
+      await lina.walkTo(wx(1720), 9); if (!alive(tk)) return; lina.face(-.35);
+      await wait(.9); if (!alive(tk)) return; lina.setFace('joy'); lina.pose = 'cheer'; sfx('hop'); await lina.jump(); if (!alive(tk)) return;
+      floatFx(['★', '♪', '★'], lina, 3, '#B47CFF'); await say(lina, 'Talking wins – 3× faster!', { hold: 2.5 }); if (alive(tk)) lina.pose = 'point';
+    }],
+    leave: async () => { sec('results').classList.remove('stats-on'); } },
   watch: { spot: () => 300, arrive: async () => { lina.face(.3); lina.setFace('happy'); },
     steps: [tk => watchStep(0, tk), tk => watchStep(1, tk), tk => watchStep(2, tk)], leave: async () => { sec('watch').classList.remove('focus'); lina.setWatch('#3DDC97'); } },
   video: { scale: () => 1.1, spot: () => 170, arrive: async () => { lina.pose = 'floor'; lina.face(-2.9); lina.look = { x: -.2, y: 0 }; const v = document.getElementById('vid'); try { v.currentTime = 0; await v.play(); } catch (e) { } },
     leave: async () => { document.getElementById('vid').pause(); } },
-  compare: { spot: () => cmpX(0, 'they'), arrive: tk => cmpStep(0, tk), steps: [tk => cmpStep(1, tk), tk => cmpStep(2, tk)] },
+  compare: { spot: () => cmpX(0, 'they'), arrive: tk => cmpThey(0, tk), steps: [tk => cmpWe(0, tk), tk => cmpThey(1, tk), tk => cmpWe(1, tk), tk => cmpThey(2, tk), tk => cmpWe(2, tk)] },
   value: { spot: () => whoBox(0).cx - 240, arrive: tk => jumpBox(0, tk), steps: [tk => jumpBox(1, tk), tk => jumpBox(2, tk)],
     leave: async (tk, fwd) => { lina.pose = 'stand'; sfx('hop'); const b = whoBox(fwd ? 2 : 0); await lina.hopTo(wx(fwd ? b.x + b.w + 80 : b.x - 80), fy(FLOOR), .6, 1.2); ground = fy(FLOOR); } },
-  report: { scale: () => holeScale('zero1'), spot: () => zeroHole(q('report', '#zero1')).cx, enter: tk => intoZero('zero1', tk) },
+  report: { spot: () => zeroSpot('zero1'), enter: tk => intoZero('zero1', tk), leave: async () => outOfZero() },
   end: { floor: () => 690, spot: () => 760, arrive: tk => groupHug(tk) },
 };
 
 /* ---------- choreography helpers ---------- */
 function holeScale(id) { const h = zeroHole(document.getElementById(id)); return Math.max(.5, Math.min(1.7, h.h / PPU / 1.15, h.w / PPU / 1.05)); }
+function zeroSpot(id) { const g = glyph(document.getElementById(id), '0'); return g.right + 190; }
+function tween(dur, fn) { const t0 = performance.now(); return new Promise(r => { const f = () => { const u = Math.min(1, (performance.now() - t0) / (dur * 1000)); fn(u); u < 1 ? requestAnimationFrame(f) : r(); }; f(); }); }
 async function intoZero(id, tk) {
   const el = document.getElementById(id), h = zeroHole(el), s = holeScale(id);
-  lina.root.scale.setScalar(s);
-  await lina.walkTo(wx(h.cx - 230)); if (!alive(tk)) return;
-  lina.face(0); await wait(.15); sfx('hop');
-  const seatY = P(h.cx, h.bottom).y - .39 * s + .02;
-  await lina.hopTo(wx(h.cx, h.bottom), seatY, .6, 1.3); if (!alive(tk)) return;
-  ground = seatY; lina.pose = 'sit'; lina.face(0); lina.look = { x: .05, y: 0 }; lina.setFace('content');
+  lina.root.scale.setScalar(S); ground = fy(FLOOR);
+  await lina.walkTo(wx(zeroSpot(id)), 13); if (!alive(tk)) return;
+  // stop, turn to the big zero and look up at it
+  lina.faceTo(wx(h.cx)); lina.setFace('surprised'); lina.look = { x: -.5, y: 0 };
+  await wait(.9); if (!alive(tk)) return;
+  lina.setFace('happy'); await wait(1.1); if (!alive(tk)) return;
+  lina.setFace('joy'); lina.pose = 'cheer'; sfx('hop');
+  const p0 = lina.root.position.clone(), x1 = wx(h.cx, h.bottom), y1 = P(h.cx, h.bottom).y - .39 * s + .02;
+  await tween(.75, u => {
+    const e = ease(u);
+    lina.root.position.x = p0.x + (x1 - p0.x) * e;
+    lina.root.position.y = p0.y + (y1 - p0.y) * e + Math.sin(u * Math.PI) * 1.6;
+    lina.root.scale.setScalar(S + (s - S) * e);
+  }); if (!alive(tk)) return;
+  ground = y1; lina.pose = 'sit'; lina.face(0); lina.look = { x: .05, y: 0 }; lina.setFace('content'); sfx('thud');
+}
+async function outOfZero() {
+  if (lina.root.scale.x === S) return;
+  lina.pose = 'stand'; sfx('hop');
+  const p0 = lina.root.position.clone(), s0 = lina.root.scale.x, x1 = p0.x + 1.6, y1 = fy(FLOOR);
+  await tween(.6, u => {
+    const e = ease(u);
+    lina.root.position.x = p0.x + (x1 - p0.x) * e;
+    lina.root.position.y = p0.y + (y1 - p0.y) * e + Math.sin(u * Math.PI) * 1.0;
+    lina.root.scale.setScalar(s0 + (S - s0) * e);
+  });
+  ground = y1;
 }
 async function bonk(tk) {
   const el = q('risk', '#thirteen'), g = glyph(el, '1'), base = g.base, s = lina.root.scale.x;
@@ -519,7 +559,7 @@ async function typeLoop(tk, keys) {
   while (alive(tk) && kbLoop === my && out.textContent.length < kbText.length) {
     let n; do { n = (Math.random() * keys.length) | 0; } while (n === last); last = n;
     const b = box(keys[n]); await lina.hopTo(wx(b.cx, top), fy(top), .42, .7); if (!alive(tk) || kbLoop !== my) break;
-    hitKey(keys[n]); out.textContent = kbText.slice(0, out.textContent.length + 5 + ((Math.random() * 4) | 0));
+    hitKey(keys[n]); out.textContent = kbText.slice(0, out.textContent.length + 2 + ((Math.random() * 3) | 0));
     await wait(.08);
   }
   if (alive(tk) && kbLoop === my) { lina.face(0); lina.pose = 'cheer'; lina.setFace('joy'); await wait(1.2); lina.pose = 'stand'; }
@@ -539,14 +579,16 @@ async function watchStep(i, tk) {
   if (i === 2) { lina.pose = 'watch'; lina.setFace('fury'); lina.press = 1; await wait(.9); if (!alive(tk)) return; lina.setWatch('#FF4D5A'); sfx('alarm'); lina.shake = 1; say(lina, 'ALARM!', { kind: 'yell', hold: 1.6 }); await wait(1.4); lina.shake = 0; }
 }
 function cmpX(ex, side) { const e = sec('compare').querySelectorAll('.cmpex')[ex]; return box(e.querySelector('.' + side)).cx; }
-async function cmpStep(i, tk) {
+async function cmpThey(i, tk) {
   hushAll(); const exs = [...sec('compare').querySelectorAll('.cmpex')];
   exs.forEach((e, j) => { e.classList.toggle('on', j === i); e.classList.remove('we-on'); });
-  lina.setWatch('#3DDC97'); lina.pose = 'stand';
+  lina.setWatch('#3DDC97'); lina.pose = 'stand'; lina.setFace('happy');
   await lina.walkTo(wx(cmpX(i, 'they')), 10); if (!alive(tk)) return;
   lina.face(0); lina.setFace(i === 2 ? 'sad' : 'worried'); lina.look = { x: -.3, y: 0 };
   if (i === 1) { lina.pose = 'think'; }
-  await wait(1.5); if (!alive(tk)) return;
+}
+async function cmpWe(i, tk) {
+  hushAll(); const exs = [...sec('compare').querySelectorAll('.cmpex')];
   lina.pose = 'stand'; lina.setFace('happy'); exs[i].classList.add('we-on');
   await lina.walkTo(wx(cmpX(i, 'we')), 9); if (!alive(tk)) return; lina.face(0);
   if (i === 0) { lina.pose = 'talk'; lina.setWatch('#B47CFF'); sfx('beep'); await say(lina, 'Logged on the spot!', { hold: 1.8 }); lina.pose = 'stand'; }
@@ -562,11 +604,11 @@ async function jumpBox(i, tk) {
 async function groupHug(tk) {
   lina.face(0); lina.setFace('happy'); await wait(.3); if (!alive(tk)) return;
   lina.pose = 'wave'; lina.wave = true; say(lina, 'Hey, team!', { hold: 1.5 });
-  const xs = [930, 1100, 1270], EF = 690;
+  const xs = [1010, 1220, 1430], EF = 690;
   friends.forEach((f, i) => { f.root.visible = true; f.root.scale.setScalar(S); f.place(wx(2050 + i * 180, EF), fy(EF), 0, -Math.PI / 2); f.setFace('joy'); });
   await Promise.all(friends.map((f, i) => wait(i * .25).then(() => f.walkTo(wx(xs[i], EF), 11))));
   if (!alive(tk)) return; lina.wave = false;
-  const hx = [860, 980, 1100, 1220];
+  const hx = [790, 1000, 1210, 1420];
   await Promise.all([lina, ...friends].map((g, i) => g.walkTo(wx(hx[i], EF), 3)));
   if (!alive(tk)) return;
   [lina, ...friends].forEach((g, i) => { g.face(0); g.pose = 'hug'; g.setFace('joy'); g.bob = .6; });
