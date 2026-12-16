@@ -7,7 +7,7 @@ net = re.search(r'<svg class="netbg".*?</svg>', cover, re.S).group(0)
 speak = (L / 'speak.html').read_text()
 watch = (L / 'watch.html').read_text()
 for a, b in [('<p class="eyebrow a-rise" style="--i:0">The watch</p>', '<p class="eyebrow a-rise" style="--i:0">Our solution</p>'),
-             ('One button. Three gestures.', 'The guard network watch'), ('Amber – colleagues', 'Alert – colleagues')]:
+             ('One button. Three gestures.', 'The guard network'), ('Amber – colleagues', 'Alert – colleagues')]:
     assert a in watch, a; watch = watch.replace(a, b)
 slides = (D / 'slides_src.html').read_text()
 slides = slides.replace('<!--NETSVG-->', net).replace('<!--SPEAK-->', speak).replace('<!--WATCH-->', watch)
