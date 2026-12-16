@@ -93,6 +93,11 @@ section.orangebg .head{position:relative;z-index:1}
 #results.stats-on .vstat,#results.stats-on .vstatline{opacity:1;transform:none}
 #results.stats-on .vstat:nth-child(2){color:#B47CFF;transition-delay:.25s}
 #results.stats-on .vstatline{transition-delay:.5s}
+
+#report > *:not(.thanks){transition:transform 1.7s cubic-bezier(.65,0,.25,1),opacity 1.7s ease}
+#report.lift > *:not(.thanks){transform:translateY(-1250px);opacity:.0}
+#report .thanks{position:absolute;left:0;top:250px;width:1920px;text-align:center;font:700 120px/1.05 "Space Grotesk",Arial,sans-serif;letter-spacing:-3px;color:#EEF1F6;opacity:0;transform:translateY(-60px) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+#report.thanks-on .thanks{opacity:1;transform:none}
 </style>
 </head>
 <body>

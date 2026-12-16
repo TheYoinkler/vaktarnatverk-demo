@@ -220,6 +220,7 @@ const POSES = {
   shiver: { aL: [-1.25, 0, .8], aR: [-1.25, 0, -.8], lean: .08 },
   rub: { aR: [-.35, 0, 2.8], aL: [0, 0, -.12] },
   down: { aL: [.05, 0, .03], aR: [.05, 0, -.03], lean: .2 },
+  bow: { aL: [.15, 0, -.05], aR: [.15, 0, .05], lean: .85 },
   fury: { aL: [-1.75, 0, .3], aR: [-1.75, 0, -.3] },
   hip: { aL: [.15, 0, -.62], aR: [.15, 0, .62] },
   mic: { aR: [-2.05, 0, -.55], aL: [-.2, 0, -.5] },
@@ -462,8 +463,8 @@ const STOPS = {
   compare: { spot: () => cmpX(0, 'they'), arrive: tk => cmpThey(0, tk), steps: [tk => cmpWe(0, tk), tk => cmpThey(1, tk), tk => cmpWe(1, tk), tk => cmpThey(2, tk), tk => cmpWe(2, tk)] },
   value: { spot: () => whoBox(0).cx - 240, arrive: tk => jumpBox(0, tk), steps: [tk => jumpBox(1, tk), tk => jumpBox(2, tk)],
     leave: async (tk, fwd) => { lina.pose = 'stand'; sfx('hop'); const b = whoBox(fwd ? 2 : 0); await lina.hopTo(wx(fwd ? b.x + b.w + 80 : b.x - 80), fy(FLOOR), .6, 1.2); ground = fy(FLOOR); } },
-  report: { spot: () => zeroSpot('zero1'), enter: tk => intoZero('zero1', tk), leave: async () => outOfZero() },
-  end: { floor: () => 690, spot: () => 760, arrive: tk => groupHug(tk) },
+  report: { spot: () => zeroSpot('zero1'), enter: tk => intoZero('zero1', tk), steps: [tk => finale(tk)],
+    leave: async () => { sec('report').classList.remove('lift', 'thanks-on'); friends.forEach(f => f.root.visible = false); await outOfZero(); } },
 };
 
 /* ---------- choreography helpers ---------- */
@@ -617,20 +618,43 @@ async function jumpBox(i, tk) {
   await lina.hopTo(wx(b.cx, b.y), fy(b.y), .7, 1.6); if (!alive(tk)) return;
   ground = fy(b.y); lina.face(0); lina.pose = 'cheer'; floatFx(['★'], lina, 2, ['#3DDC97', '#FFB020', '#5AAEFF'][i]); await wait(.7); if (alive(tk)) lina.pose = 'stand';
 }
-async function groupHug(tk) {
-  lina.face(0); lina.setFace('happy'); await wait(.3); if (!alive(tk)) return;
-  lina.pose = 'wave'; lina.wave = true; say(lina, 'Hey, team!', { hold: 1.5 });
-  const xs = [1010, 1220, 1430], EF = 690;
-  friends.forEach((f, i) => { f.root.visible = true; f.root.scale.setScalar(S); f.place(wx(2050 + i * 180, EF), fy(EF), 0, -Math.PI / 2); f.setFace('joy'); });
-  await Promise.all(friends.map((f, i) => wait(i * .25).then(() => f.walkTo(wx(xs[i], EF), 11))));
-  if (!alive(tk)) return; lina.wave = false;
-  const hx = [790, 1000, 1210, 1420];
-  await Promise.all([lina, ...friends].map((g, i) => g.walkTo(wx(hx[i], EF), 3)));
+async function finale(tk) {
+  hushAll();
+  { lina.pose = 'stand'; sfx('hop');                                 // jump down from the 0, landing on the left
+    const p0 = lina.root.position.clone(), s0 = lina.root.scale.x, x1 = wx(470), y1 = fy(FLOOR);
+    await tween(.7, u => { const e = ease(u); lina.root.position.x = p0.x + (x1 - p0.x) * e;
+      lina.root.position.y = p0.y + (y1 - p0.y) * e + Math.sin(u * Math.PI) * 1.2; lina.root.scale.setScalar(s0 + (S - s0) * e); });
+    ground = y1; sfx('thud'); }
   if (!alive(tk)) return;
-  [lina, ...friends].forEach((g, i) => { g.face(0); g.pose = 'hug'; g.setFace('joy'); g.bob = .6; });
+  sec('report').classList.add('lift');                               // curtain: the slide content flies up
+  lina.face(-.3); lina.setFace('happy'); lina.look = { x: -.3, y: 0 };
+  await wait(1.2); if (!alive(tk)) return;
+  const F = FLOOR, xs = [1120, 1330, 1540];
+  friends.forEach((f, i) => { f.root.visible = true; f.root.scale.setScalar(S); f.place(wx(2080 + i * 200, F), fy(F), 0, -Math.PI / 2); f.setFace('joy'); f.pose = 'stand'; });
+  friends.forEach((f, i) => wait(i * .25).then(() => alive(tk) && f.walkTo(wx(xs[i], F), 12)));
+  await wait(.35); if (!alive(tk)) return;
+  say(friends[0], 'LINA!', { kind: 'yell', hold: 1.0 }); await wait(.3); say(friends[2], 'Linaaa!', { kind: 'yell', hold: 1.0 });
+  lina.setFace('joy'); lina.pose = 'cheer'; await wait(.35); if (!alive(tk)) return;
+  lina.pose = 'stand'; await lina.walkTo(wx(910, F), 12); if (!alive(tk)) return;
+  await wait(.3); if (!alive(tk)) return;
+  const all = [lina, ...friends];
+  all.forEach(g => { g.face(0); g.pose = 'hug'; g.setFace('joy'); g.bob = .6; });
   sfx('pop'); floatFx(['♥', '♥', '♥'], lina, 6, '#FF6B8A');
-  say(friends[0], 'Yay!', { hold: 1.2 }); await wait(.35); say(friends[2], 'Group hug!', { hold: 1.4 }); await wait(.5); say(lina, 'Never alone!', { hold: 2.4 });
-  await wait(1.6); if (alive(tk)) floatFx(['♥', '★', '♥'], friends[1], 5, '#FF6B8A');
+  say(lina, 'Yaaay!', { kind: 'yell', hold: 1.0 }); await wait(.4); say(friends[1], 'Wooo!', { kind: 'yell', hold: 1.0 });
+  for (let k = 0; k < 3 && alive(tk); k++) {                         // jump and scream together
+    all.forEach((g, i) => setTimeout(() => { g.pose = 'cheer'; g.jump(); }, i * 90));
+    sfx('hop'); floatFx(['★', '♥'], all[k + 1] || lina, 2, '#FFB020');
+    await wait(.75);
+  }
+  if (!alive(tk)) return;
+  hushAll(); all.forEach(g => { g.bob = 0; g.pose = 'stand'; g.face(0); g.setFace('happy'); g.look = { x: 0, y: 0 }; });
+  await wait(.6); if (!alive(tk)) return;
+  sec('report').classList.add('thanks-on');                         // "Thank you for watching!"
+  all.forEach((g, i) => setTimeout(() => { g.pose = 'bow'; g.setFace('content'); }, i * 120));
+  sfx('pop');
+  await wait(1.6); if (!alive(tk)) return;
+  all.forEach(g => { g.pose = 'wave'; g.wave = true; g.setFace('joy'); });
+  say(lina, 'Thank you for watching!', { hold: 3 });
 }
 
 /* =============== navigation =============== */
