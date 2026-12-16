@@ -104,6 +104,7 @@ const VOICES = {
 };
 const SCALE = [0, 2, 4, 5, 7, 9, 12, 14];
 function babble(text, voice = 'lina', mood = 'normal') {
+  if (voice === 'gang') return text.length * .045;   // the hooded gang only speaks in bubbles, no sound
   if (!audio() || muted) return;
   const v = VOICES[voice] || VOICES.lina; const t0 = AC.currentTime + .02;
   const letters = text.replace(/[^A-Za-zÅÄÖåäö0-9]/g, '');
