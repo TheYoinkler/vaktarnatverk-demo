@@ -141,7 +141,7 @@ function babble(text, voice = 'lina', mood = 'normal') {
 }
 function sing() {      // a short, original little tune
   if (!audio() || muted) return 0;
-  const tune = [[0, 1], [4, 1], [7, 1], [9, 2], [7, 1], [4, 1], [5, 2], [4, 1], [2, 1], [0, 3], [2, 1], [4, 1], [7, 2], [12, 1], [9, 1], [7, 3], [4, 1], [5, 1], [7, 1], [4, 1], [2, 1], [0, 4]];
+  const tune = [[0, 1], [4, 1], [7, 1], [9, 2], [7, 1], [12, 1], [9, 1], [7, 1], [0, 3]];
   const beat = .2; let t = AC.currentTime + .05;
   for (const [s, b] of tune) {
     const f = 520 * Math.pow(2, s / 12), d = b * beat;
@@ -182,10 +182,10 @@ function sfx(kind) {
     const n = noise(.18), hp = AC.createBiquadFilter(), g2 = AC.createGain(); hp.type = 'highpass'; hp.frequency.value = 2500; n.connect(hp); hp.connect(g2); g2.connect(master); env(g2, t, .002, .25, .12); n.start(t);
   } else if (kind === 'whistle') {
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2200, t + .6);
-    o.connect(g); g.connect(master); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.start(t); o.stop(t + .7);
+    o.connect(g); g.connect(master); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.start(t); o.stop(t + .7);
   } else if (kind === 'boom') {
-    const n = noise(1.2), lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 700; n.connect(lp); lp.connect(g); g.connect(master); env(g, t, .004, .35, .35); n.start(t);
-    for (let k = 0; k < 10; k++) { const c = noise(.03), h = AC.createBiquadFilter(), g2 = AC.createGain(); h.type = 'highpass'; h.frequency.value = 3000; c.connect(h); h.connect(g2); g2.connect(master); const tt = t + .25 + Math.random() * .6; env(g2, tt, .001, .06, .02); c.start(tt); }
+    const n = noise(1.2), lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 700; n.connect(lp); lp.connect(g); g.connect(master); env(g, t, .004, .9, .45); n.start(t);
+    for (let k = 0; k < 10; k++) { const c = noise(.03), h = AC.createBiquadFilter(), g2 = AC.createGain(); h.type = 'highpass'; h.frequency.value = 3000; c.connect(h); h.connect(g2); g2.connect(master); const tt = t + .25 + Math.random() * .7; env(g2, tt, .001, .16, .025); c.start(tt); }
   } else if (kind === 'brr') {
     const o = AC.createOscillator(), am = AC.createOscillator(), ag = AC.createGain(), g = AC.createGain(); o.type = 'square'; o.frequency.value = 240; am.frequency.value = 26; ag.gain.value = .5;
     am.connect(ag); ag.connect(g.gain); o.connect(g); g.connect(master); g.gain.value = .04; o.start(t); am.start(t); o.stop(t + .55); am.stop(t + .55);
@@ -229,6 +229,7 @@ const POSES = {
   rub: { aR: [-.35, 0, 2.8], aL: [0, 0, -.12] },
   down: { aL: [.05, 0, .03], aR: [.05, 0, -.03], lean: .2 },
   bow: { aL: [.15, 0, -.05], aR: [.15, 0, .05], lean: .85 },
+  threat: { aR: [-2.55, 0, -.15], aL: [-.6, 0, .35], lean: .12 },
   eat: { by: -.47, lL: -1.5, lR: -1.5, aL: [.55, 0, -.25], aR: [-2.5, 0, -.35] },
   fury: { aL: [-1.75, 0, .3], aR: [-1.75, 0, -.3] },
   hip: { aL: [.15, 0, -.62], aR: [.15, 0, .62] },
@@ -303,6 +304,10 @@ class Guard {
     pop.children.forEach((m, k) => { m.position.set(0, 0, -.11 + k * .075); m.geometry = new RoundedBoxGeometry(.3, .3, .075, 2, .01); });
     for (let k = 0; k < 9; k++) at(new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), mat('#FFE9A8')), -.1 + (k % 3) * .1, .17 + (k > 5 ? .04 : 0), -.1 + Math.floor(k / 3) * .1, pop);
     pop.position.set(.12, .62, .36); pop.scale.setScalar(1.35); this.body.add(pop); pop.visible = false; this.props.popcorn = pop;
+    const knife = new THREE.Group(); at(rbox(.06, .14, .07, '#2A2020', .02), 0, 0, 0, knife); at(rbox(.025, .3, .08, mat('#D8DDE6', { m: .8, r: .25 }), .01), 0, .21, 0, knife);
+    knife.position.set(0, -.62, .02); knife.rotation.x = Math.PI; this.armR.add(knife); knife.visible = false; this.props.knife = knife;
+    const bat = new THREE.Group(); at(rbox(.07, .62, .07, '#8A5A2B', .03), 0, .26, 0, bat); at(rbox(.1, .3, .1, '#9C6A36', .045), 0, .5, 0, bat);
+    bat.position.set(0, -.6, .02); bat.rotation.x = Math.PI; this.armR.add(bat); bat.visible = false; this.props.bat = bat;
     this.root.traverse(m => { if (m.isMesh) m.castShadow = true; });
     // state
     this.pose = 'stand'; this.cur = {}; this.yaw = 0; this.yawT = 0; this.look = { x: 0, y: 0 }; this.phase = 0; this.t = Math.random() * 10;
@@ -392,6 +397,15 @@ gang.forEach(g => { g.root.visible = false; g.setFace('angry'); });
 const markus = new Guard({ vest: false, cap: false, afro: '#7A746F', hair: '#7A746F', ponytail: false, skin: '#F2C29B', shirt: '#2F7F7A', pants: '#4A4F63', voice: 'markus', brow: '#4A3B32', cheek: '#F2C29B' });
 markus.root.visible = false;
 const everyone = [lina, drunk, ...friends, ...gang, markus];
+const chair = new THREE.Group(); {
+  const red = mat('#A8232C', { r: .85 }), dark = mat('#2A1F2A');
+  at(rbox(.86, .22, .78, red, .08), 0, .04, 0, chair);            // seat cushion
+  at(rbox(.86, 1.0, .18, red, .08), 0, .5, -.42, chair);          // backrest
+  for (const x of [-.5, .5]) { at(rbox(.12, .1, .8, dark, .04), x, .32, -.02, chair); at(rbox(.12, .36, .12, dark, .03), x, .14, .3, chair); }
+  at(rbox(1.1, .1, .9, dark, .03), 0, -.12, -.02, chair);
+  chair.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  scene.add(chair); chair.visible = false;
+}
 const S = 1.55;                  // Lina's normal size
 everyone.forEach(g => g.root.scale.setScalar(S));
 const fy = py => P(960, py).y;   // world y of a slide pixel row
@@ -444,7 +458,7 @@ const STOPS = {
   cover: { spot: () => 1520, arrive: async () => { lina.pose = 'floor'; lina.face(-2.6); lina.look = { x: -.62, y: .25 }; } },
   zero: { spot: () => zeroSpot('zero0'), enter: tk => intoZero('zero0', tk), leave: async () => outOfZero() },
   risk: { light: 'amber', light2: true, floor: () => glyph(q('risk', '#thirteen'), '1').base, enter: tk => bonk(tk), leave: async (tk, fwd) => { dizzy(false); lina.setFace('happy'); lina.pose = 'stand'; if (!fwd) return; const g = glyph(q('risk', '#thirteen'), '13'); sfx('hop'); await lina.hopTo(wx(g.right + 330, g.base), fy(g.base), .8, 2.4); } },
-  alone: { spot: () => 1430, leave: async () => gang.forEach(g => g.root.visible = false),
+  alone: { spot: () => 1430,
     arrive: async tk => { lina.pose = 'shiver'; lina.setFace('sad'); lina.face(.15); lina.shake = .35; lina.look = { x: .2, y: 0 };
     surround(tk);
     while (alive(tk)) { await wait(2.2 + Math.random() * 1.5); if (!alive(tk)) break; lina.shake = 1; await wait(.5); lina.shake = .35; } } },
@@ -481,8 +495,10 @@ const STOPS = {
     leave: async () => { sec('results').classList.remove('stats-on'); } },
   watch: { spot: () => 300, arrive: async () => { lina.face(.3); lina.setFace('happy'); },
     steps: [tk => watchStep(0, tk), tk => watchStep(1, tk), tk => watchStep(2, tk)], leave: async () => { sec('watch').classList.remove('focus'); lina.setWatch('#3DDC97'); } },
-  video: { scale: () => 1.45, spot: () => 210, arrive: async tk => { lina.pose = 'floor'; lina.face(-1.95); lina.look = { x: -.2, y: 0 }; lina.props.popcorn.visible = true; const v = document.getElementById('vid'); try { v.currentTime = 0; v.play().catch(() => { }); } catch (e) { } munch(tk); },
-    leave: async () => { document.getElementById('vid').pause(); lina.props.popcorn.visible = false; lina.pose = 'stand'; } },
+  video: { scale: () => 1.45, spot: () => 230, arrive: async tk => { lina.pose = 'floor'; lina.face(1.95);
+    chair.visible = true; chair.position.copy(lina.root.position); chair.position.y += .12 * lina.root.scale.x; chair.rotation.y = 1.95; chair.scale.setScalar(lina.root.scale.x); lina.root.position.y += .3 * lina.root.scale.x; lina.look = { x: -.2, y: 0 }; lina.props.popcorn.visible = true; const v = document.getElementById('vid'); try { v.currentTime = 0; v.play().catch(() => { }); } catch (e) { } munch(tk); },
+    leave: async () => { document.getElementById('vid').pause(); lina.props.popcorn.visible = false; lina.pose = 'stand'; lina.face(1.57); sfx('hop');
+      const y0 = lina.root.position.y, x0 = lina.root.position.x; await tween(.5, u => { lina.root.position.y = y0 + (fy(FLOOR) - y0) * u + Math.sin(u * Math.PI) * 1.1; lina.root.position.x = x0 + 1.2 * u; }); ground = fy(FLOOR); } },
   compare: { spot: () => cmpX(0, 'they'), arrive: tk => cmpThey(0, tk), steps: [tk => cmpWe(0, tk), tk => cmpThey(1, tk), tk => cmpWe(1, tk), tk => cmpThey(2, tk), tk => cmpWe(2, tk)] },
   value: { spot: () => whoBox(0).cx - 240, arrive: tk => jumpBox(0, tk), steps: [tk => jumpBox(1, tk), tk => jumpBox(2, tk)],
     leave: async (tk, fwd) => { lina.pose = 'stand'; sfx('hop'); const b = whoBox(fwd ? 2 : 0); await lina.hopTo(wx(fwd ? b.x + b.w + 80 : b.x - 80), fy(FLOOR), .6, 1.2); ground = fy(FLOOR); } },
@@ -647,12 +663,20 @@ async function surround(tk) {
   gang.forEach((g, i) => { g.root.visible = true; g.root.scale.setScalar(S); g.setFace('angry'); g.pose = 'hip';
     g.place(wx(i < 2 ? -200 : 2120), fy(FLOOR), pz[i], i < 2 ? Math.PI / 2 : -Math.PI / 2); });
   await wait(.6); if (!alive(tk)) return;
-  await Promise.all(gang.map((g, i) => wait(i * .35).then(() => alive(tk) && g.walkTo(wx(px[i]), 2.6, pz[i]))));
+  gang.forEach((g, i) => { g.props.knife.visible = i % 2 === 0; g.props.bat.visible = i % 2 === 1; });
+  await Promise.all(gang.map((g, i) => wait(i * .25).then(() => alive(tk) && g.walkTo(wx(px[i]), 7, pz[i]))));
   if (!alive(tk)) return;
-  gang.forEach((g, i) => { g.faceTo(lina.root.position.x); g.pose = ['hip', 'fury', 'hip', 'point'][i]; });
+  const faceLina = () => gang.forEach(g => { const d = lina.root.position.clone().sub(g.root.position); g.yawT = Math.atan2(d.x, d.z); g.look = { x: .05, y: 0 }; });
+  faceLina(); gang.forEach(g => { g.pose = 'threat'; g.setFace('angry'); });
   lina.shake = 1.2; lina.setFace('worried');
-  say(gang[1], 'Hey…', { kind: 'dark', hold: 1.2 });
-  while (alive(tk)) { await wait(1.6 + Math.random()); if (!alive(tk)) break; const g = gang[(Math.random() * 4) | 0]; g.shake = 1.5; await wait(.5); g.shake = 0; }
+  const lines = [[0, 'Hey loser!'], [3, 'Party’s over, nerd!'], [1, 'Nowhere to run!'], [2, 'Hand it over!']];
+  let k = 0;
+  while (alive(tk)) {
+    faceLina();
+    const [gi, txt] = lines[k % lines.length]; const g = gang[gi];
+    g.shake = 1.5; g.jump(); say(g, txt, { kind: 'dark', mood: 'yell', hold: 1.3 });
+    await wait(1.0); g.shake = 0; await wait(1.2 + Math.random() * .6); k++;
+  }
 }
 async function munch(tk) {
   // eat popcorn while the film runs
@@ -670,13 +694,13 @@ function firework(x, y, col) {
   rk.animate([{ transform: 'translate(0,0)' }, { transform: `translate(0,${y - 1080}px)` }], { duration: 650, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' });
   setTimeout(() => {
     rk.remove(); sfx('boom');
-    for (let k = 0; k < 34; k++) {
-      const a = k / 34 * Math.PI * 2 + Math.random() * .2, r = 120 + Math.random() * 110;
-      const sp = document.createElement('div'); sp.className = 'spark'; sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.background = c; sp.style.boxShadow = `0 0 12px ${c}`;
+    for (let k = 0; k < 56; k++) {
+      const a = k / 56 * Math.PI * 2 + Math.random() * .15, r = 260 + Math.random() * 180;
+      const sp = document.createElement('div'); sp.className = 'spark big'; sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.background = c; sp.style.boxShadow = `0 0 12px ${c}`;
       fx.appendChild(sp);
       sp.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 90}px) scale(.4)`, opacity: 0 }],
-        { duration: 1300 + Math.random() * 400, easing: 'cubic-bezier(.15,.7,.35,1)', fill: 'forwards' });
-      setTimeout(() => sp.remove(), 1800);
+        { duration: 1700 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.35,1)', fill: 'forwards' });
+      setTimeout(() => sp.remove(), 2300);
     }
   }, 650);
 }
@@ -711,7 +735,7 @@ async function finale(tk) {
   backCast.forEach((g, i) => wait(i * .2).then(() => alive(tk) && g.walkTo(wx(backX[i], F), g === drunk ? 5 : 9, BZ)));
   markus.walkTo(wx(front.markus, F), 9);
   await wait(.8); if (!alive(tk)) return;
-  say(markus, 'Wait for me!', { hold: 1.2 });
+  say(markus, 'What’s my favorite book again?', { hold: 2.0 });
   await wait(1.8); if (!alive(tk)) return;
   say(drunk, 'Party!', { kind: 'dark', hold: 1.0 });
   await wait(1.0); if (!alive(tk)) return;
@@ -754,7 +778,7 @@ function resetCast(i) {
   lina.shake = 0; lina.sway = 0; lina.bob = 0; lina.wave = false; lina.props.mic.visible = false; lina.setWatch('#3DDC97');
   if (ORDER[i] !== 'inside') drunk.root.visible = false; else { drunk.root.visible = true; drunk.place(wx(1250), fy(FLOOR), 0, -.4); drunk.sway = 1; drunk.setFace('drunk'); }
   if (ORDER[i] !== 'end') friends.forEach(f => f.root.visible = false);
-  gang.forEach(g => { g.root.visible = false; g.shake = 0; }); markus.root.visible = false; lina.props.popcorn.visible = false; lina.munch = false;
+  gang.forEach(g => { g.root.visible = false; g.shake = 0; g.props.knife.visible = g.props.bat.visible = false; }); markus.root.visible = false; chair.visible = false; lina.props.popcorn.visible = false; lina.munch = false;
   sec('watch').classList.remove('focus');
 }
 async function go(i, opt = {}) {
