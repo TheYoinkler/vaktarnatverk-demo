@@ -487,12 +487,21 @@ const STOPS = {
   speak: { spot: () => 1000, arrive: tk => singSong(tk), leave: async () => { lina.props.mic.visible = false; lina.bob = 0; } },
   results: { spot: () => 960, arrive: async tk => { lina.pose = 'think'; lina.setFace('think'); lina.look = { x: -.35, y: 0 }; await wait(.5); if (alive(tk)) say(lina, 'Hmm… which was faster?', { hold: 2.5 }); },
     steps: [async tk => {
+      // 1st press: reveal the audience's votes
+      hushAll(); votesShown = true; renderVotes(true);
+      const w = VOTES.write, sp = VOTES.speak; lina.pose = 'stand'; lina.look = { x: -.4, y: 0 };
+      await wait(1.0); if (!alive(tk)) return;
+      if (w + sp === 0) { lina.setFace('worried'); say(lina, 'No votes yet?', { hold: 2 }); return; }
+      if (sp > w) { lina.setFace('joy'); lina.pose = 'cheer'; sfx('hop'); await lina.jump(); say(lina, 'You picked speaking!', { hold: 2.2 }); }
+      else if (w > sp) { lina.setFace('surprised'); say(lina, 'Writing?! Really?', { hold: 2.2 }); }
+      else { lina.setFace('think'); lina.pose = 'think'; say(lina, 'A tie!', { hold: 2 }); }
+    }, async tk => {
       hushAll(); sec('results').classList.add('stats-on'); lina.pose = 'stand'; lina.setFace('surprised'); lina.look = { x: -.4, y: 0 };
       await lina.walkTo(wx(1720), 9); if (!alive(tk)) return; lina.face(-.35);
       await wait(.9); if (!alive(tk)) return; lina.setFace('joy'); lina.pose = 'cheer'; sfx('hop'); await lina.jump(); if (!alive(tk)) return;
       floatFx(['★', '♪', '★'], lina, 3, '#B47CFF'); await say(lina, 'Talking wins – 3× faster!', { hold: 2.5 }); if (alive(tk)) lina.pose = 'point';
     }],
-    leave: async () => { sec('results').classList.remove('stats-on'); } },
+    leave: async () => { sec('results').classList.remove('stats-on'); votesShown = false; renderVotes(); } },
   watch: { spot: () => 300, arrive: async () => { lina.face(.3); lina.setFace('happy'); },
     steps: [tk => watchStep(0, tk), tk => watchStep(1, tk), tk => watchStep(2, tk)], leave: async () => { sec('watch').classList.remove('focus'); lina.setWatch('#3DDC97'); } },
   video: { scale: () => 1.45, spot: () => 230, arrive: async tk => { lina.pose = 'floor'; lina.face(1.95);
@@ -837,6 +846,8 @@ addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); }
   else if (e.key === 'm' || e.key === 'M') { muted = !muted; toast(muted ? 'Sound off' : 'Sound on'); }
   else if (e.key === 'j' || e.key === 'J') setCount(count + 1);
+  else if (e.key === 'v' || e.key === 'V') { VOTES.speak++; renderVotes(); }
+  else if (e.key === 'b' || e.key === 'B') { VOTES.write++; renderVotes(); }
   else if (e.key === 'Home') go(0, { instant: true });
 });
 stage.addEventListener('click', () => next());
@@ -876,10 +887,30 @@ function walkerGo(v) { walker.classList.toggle('go', v); }
 /* =============== live count =============== */
 let count = 0;
 function setCount(n) { count = n; document.getElementById('cnt').textContent = n; }
+// live votes from the audience's phones (rooms/ROOM/votes: { guardId: 'write' | 'speak' })
+const VOTES = { write: 0, speak: 0 }; let votesShown = false;
+function renderVotes(animate) {
+  const r = sec('results'); if (!r) return;
+  const qs = r.querySelectorAll('.voteq'), tot = VOTES.write + VOTES.speak;
+  ['write', 'speak'].forEach((m, i) => {
+    const q = qs[i]; if (!q) return; const card = q.closest('.votecard');
+    let pc = card.querySelector('.votepct'); if (!pc) { pc = document.createElement('p'); pc.className = 'votepct'; card.appendChild(pc); }
+    if (!votesShown) { q.textContent = '?'; pc.textContent = ''; card.classList.remove('lead'); return; }
+    const to = VOTES[m], from = animate ? 0 : (+q.dataset.v || 0); q.dataset.v = to;
+    if (animate) tween(1.0, u => { q.textContent = Math.round(from + (to - from) * ease(u)); }); else q.textContent = to;
+    pc.textContent = tot ? `${Math.round(to / tot * 100)}% · ${to === 1 ? '1 vote' : to + ' votes'}` : 'no votes yet';
+    card.classList.toggle('lead', tot > 0 && to > VOTES[m === 'write' ? 'speak' : 'write']);
+  });
+}
 try {
   if (window.firebase) {
     firebase.initializeApp({ apiKey: "AIzaSyDAlfcV9EMjcQ_JxynWshGPHRujx5M1n_U", authDomain: "vaktarnatverk-demo.firebaseapp.com", databaseURL: "https://vaktarnatverk-demo-default-rtdb.europe-west1.firebasedatabase.app", projectId: "vaktarnatverk-demo" });
     firebase.database().ref('rooms/' + ROOM + '/joined').on('value', s => setCount(s.numChildren()));
+    firebase.database().ref('rooms/' + ROOM + '/votes').on('value', s => {
+      const v = s.val() || {}; VOTES.write = 0; VOTES.speak = 0;
+      Object.values(v).forEach(x => { if (x === 'write' || x === 'speak') VOTES[x]++; });
+      renderVotes();
+    });
   }
 } catch (e) { console.warn('live connection unavailable', e); }
 
