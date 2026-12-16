@@ -502,7 +502,7 @@ const STOPS = {
       await wait(.9); if (!alive(tk)) return; lina.setFace('joy'); lina.pose = 'cheer'; sfx('hop'); await lina.jump(); if (!alive(tk)) return;
       floatFx(['★', '♪', '★'], lina, 3, '#B47CFF'); await say(lina, 'Talking wins – 3× faster!', { hold: 2.5 }); if (alive(tk)) lina.pose = 'point';
     }],
-    leave: async () => { sec('results').classList.remove('stats-on'); votesShown = false; renderVotes(); } },
+    leave: async () => { } },   // numbers stay visible while she walks off; reset when the slide is shown again
   watch: { spot: () => 300, arrive: async () => { lina.face(.3); lina.setFace('happy'); },
     steps: [tk => watchStep(0, tk), tk => watchStep(1, tk), tk => watchStep(2, tk)], leave: async () => { sec('watch').classList.remove('focus'); lina.setWatch('#3DDC97'); } },
   video: { scale: () => 1.45, spot: () => 230, arrive: async tk => { lina.pose = 'floor'; lina.face(1.95);
@@ -861,6 +861,7 @@ function prepSlide(s) {
     s.querySelectorAll('.kbrow[data-row]').forEach(r => { if (!r.firstChild) r.innerHTML = [...rows[+r.dataset.row]].map(c => `<div class="key">${c}</div>`).join(''); });
   }
   if (s.id === 'gap') s.querySelectorAll('.pain').forEach(p => p.classList.remove('on'));
+  if (s.id === 'results') { s.classList.remove('stats-on'); votesShown = false; s.querySelectorAll('.voteq').forEach(q => q.textContent = '?'); s.querySelectorAll('.votepct').forEach(p => p.textContent = ''); s.querySelectorAll('.votecard').forEach(c => c.classList.remove('lead')); }
   if (s.id === 'compare') s.querySelectorAll('.cmpex').forEach(e => e.classList.remove('on', 'we-on'));
 }
 sections.forEach(prepSlide);
@@ -889,7 +890,7 @@ function walkerGo(v) { walker.classList.toggle('go', v); }
 let count = 0;
 function setCount(n) { count = n; document.getElementById('cnt').textContent = n; }
 // live votes from the audience's phones (rooms/ROOM/votes: { guardId: 'write' | 'speak' })
-const VOTES = { write: 0, speak: 0 }; let votesShown = false;
+const VOTES = { write: 0, speak: 0 }; var votesShown = false;
 function renderVotes(animate) {
   const r = sec('results'); if (!r) return;
   const qs = r.querySelectorAll('.voteq'), tot = VOTES.write + VOTES.speak;
