@@ -309,10 +309,9 @@
     <div>
       <p class="h">Exercise: writing vs. speaking</p>
       <div class="steps">
-        <button class="step" data-send="scen"><span>1</span>Hand out scenarios</button>
-        <button class="step" data-send="write"><span>2</span>Round 1: write</button>
-        <button class="step" data-send="speak"><span>3</span>Round 2: speak</button>
-        <button class="step" data-send="vote"><span>4</span>Vote</button>
+        <button class="step" data-send="write"><span>1</span>Round 1: write</button>
+        <button class="step" data-send="speak"><span>2</span>Round 2: speak</button>
+        <button class="step" data-send="vote"><span>3</span>Vote</button>
       </div>
     </div>
     <a class="linkbtn" href="?roll=resultat" target="_blank" rel="noopener">Open the results in a new window</a>
@@ -357,22 +356,22 @@
   <div class="rcols">
     <div class="rcol" id="rcWrite">
       <h2 style="color:#a9d1ff">Writing</h2>
-      <div class="rnum"><b id="rtWrite">–</b><span>seconds</span></div>
-      <div class="rsub" id="rsWrite">on average to send a report</div>
+      <div class="rnum"><b id="rtWrite">0</b><span>votes</span></div>
+      <div class="rsub" id="rsWrite"></div>
       <div class="vbar"><i id="vbWrite" style="background:var(--blue)"></i></div>
       <div class="vline"><span>Votes</span><b id="vpWrite">0</b></div>
       <div class="rquote" id="rqWrite"></div>
     </div>
     <div class="rcol" id="rcSpeak">
       <h2 style="color:#d7bfff">Speaking</h2>
-      <div class="rnum"><b id="rtSpeak">–</b><span>seconds</span></div>
-      <div class="rsub" id="rsSpeak">on average to send a report</div>
+      <div class="rnum"><b id="rtSpeak">0</b><span>votes</span></div>
+      <div class="rsub" id="rsSpeak"></div>
       <div class="vbar"><i id="vbSpeak" style="background:var(--violet)"></i></div>
       <div class="vline"><span>Votes</span><b id="vpSpeak">0</b></div>
       <div class="rquote" id="rqSpeak"></div>
     </div>
   </div>
-  <div class="rfoot" id="rFoot">Waiting for reports …</div>
+  <div class="rfoot" id="rFoot">Waiting for votes …</div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -767,8 +766,7 @@ function setState(name){
   }
 }
 function scenarioReminder(text){
-  const c = addCard(`<div class="kind"><i></i>${esc(myScen.t)}</div><p>${esc(text)}</p><button class="peek">Show the scenario again</button><p class="quote hidden" style="margin-top:8px">${esc(myScen.d)}</p>`);
-  c.querySelector(".peek").onclick = e => { c.querySelector(".quote").classList.toggle("hidden"); e.target.textContent = c.querySelector(".quote").classList.contains("hidden") ? "Show the scenario again" : "Hide the scenario"; };
+  addCard(`<div class="kind"><i></i>The scenario on the screen</div><p>${esc(text)}</p>`);
 }
 function renderBanner(name){
   const b = $("banner");
@@ -788,7 +786,7 @@ async function send(){
   if(dict && dict.active){ dict.stop(); await new Promise(r => setTimeout(r, 700)); }
   const m = mode === "write" ? "write" : mode === "speak" ? "speak" : mode === "report" ? "report" : "log";
   const dur = (m === "write" || m === "speak" || m === "report") ? Math.round((Date.now() - phaseStart) / 100) / 10 : null;
-  const r = {id:me, mode:m, text, words:words(text), scenario:(m === "write" || m === "speak") ? myScen.t : ""};
+  const r = {id:me, mode:m, text, words:words(text), scenario:""};
   if(dur != null) r.dur = dur;
   let audioUrl = null;
   if(recBlob && T.supportsAudio){ r.audio = await blobToDataURL(recBlob); r.mime = recBlob.type; r.secs = Math.round(recBlob._secs || 0); audioUrl = URL.createObjectURL(recBlob); }
@@ -891,17 +889,16 @@ function drawResults(){
     const c = voteCounts(), tot = c.write + c.speak;
     for(const [m, key] of [["write","Write"],["speak","Speak"]]){
       const a = AGG[m];
-      countTo($("rt" + key), a.n ? a.sum / a.n : null);
-      const extra = a.wn ? `, ${Math.round(a.words / a.wn)} words on average` : "";
-      $("rs" + key).textContent = a.n ? `on average to send a report – ${a.n} ${a.n === 1 ? "report" : "reports"}${extra}` : "no reports yet";
+      countTo($("rt" + key), c[m]);
       const pct = tot ? Math.round(c[m] / tot * 100) : 0;
+      $("rs" + key).textContent = tot ? `${pct}% of the votes` : "";
       $("vb" + key).style.width = pct + "%"; $("vp" + key).textContent = tot ? `${c[m]} (${pct}%)` : "0";
-      $("rq" + key).textContent = a.last ? `“${a.last.length > 140 ? a.last.slice(0, 140) + " …" : a.last}”` : "";
+      $("rq" + key).textContent = "";
     }
     $("rcWrite").classList.toggle("win", tot > 0 && c.write > c.speak);
     $("rcSpeak").classList.toggle("win", tot > 0 && c.speak > c.write);
     const n = AGG.write.n + AGG.speak.n;
-    $("rFoot").textContent = n || tot ? `${n} ${n === 1 ? "report" : "reports"} and ${tot} ${tot === 1 ? "vote" : "votes"} so far` : "Waiting for reports …";
+    $("rFoot").textContent = tot ? `${tot} ${tot === 1 ? "vote" : "votes"} so far` : "Waiting for votes …";
   }, 120);
 }
 
@@ -939,7 +936,7 @@ function addEntry(r){
   const el = document.createElement("article"); el.className = "entry fresh"; el.dataset.m = m;
   const time = r.ts ? clock(new Date(r.ts)) : clock();
   el.innerHTML = `<div class="av" style="background:${colorFor(r.id)}">${esc(String(r.id || "?").slice(1,3))}</div>
-    <div><div class="head"><b>Guard ${esc(r.id)}</b>${label}${r.dur != null ? `<span class="chip">${esc(fmtS(r.dur))} s</span>` : ""}${r.scenario ? `<span class="chip">${esc(r.scenario)}</span>` : ""}<time>${time}</time></div>
+    <div><div class="head"><b>Guard ${esc(r.id)}</b>${label}<time>${time}</time></div>
     ${r.text ? `<div class="words"></div>` : ""}${r.audio ? `<audio controls preload="none" src="${esc(r.audio)}"></audio>` : ""}</div>`;
   list.prepend(el);
   if(r.text) typeWords(el.querySelector(".words"), r.text);
